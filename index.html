@@ -181,9 +181,11 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   .t-det b{color:var(--gris)}
   .t-not{font-size:13px;color:var(--gris);margin-top:6px;background:#faf7f1;border-radius:8px;padding:6px 8px}
   .chip{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:1px}
-  .pfila.reg{background:#EAF6EC}.pfila.nac{background:#E8F0FA}
-  .plan-ley{margin:0 0 12px}.plan-ley em{font-style:normal;font-size:12px;font-weight:700;color:var(--suave);padding:2px 8px;border-radius:6px}
-  .plan-ley .alc-r{background:#EAF6EC}.plan-ley .alc-n{background:#E8F0FA}
+  .pfila.reg{background:#E3F2E6}.pfila.nac{background:#E1ECF8}
+  .leyenda.plan-ley{margin:0 0 10px}
+  .plan-alc{display:flex;gap:8px;margin:0 0 14px}
+  .plan-alc em{font-style:normal;font-size:12px;font-weight:700;color:var(--suave);padding:3px 12px;border-radius:7px;background:#fff;border:1px solid var(--linea)}
+  .plan-alc .alc-r{background:#E3F2E6;border-color:#cfe6d4}.plan-alc .alc-n{background:#E1ECF8;border-color:#cbdcef}
   @media print{.pfila.reg,.pfila.nac{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
   .chip.cerrado{background:#d9f2e3;color:#1e7a46}
   .control{border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:10px}
@@ -873,7 +875,8 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
     box.innerHTML=`<h2>Plan operativo ${esc(anios.join(' – '))}</h2><p class="sub">Todas las actividades de la iglesia en el año.</p>
       <div class="plan-acc"><button class="boton sec" id="plPdf">🖨 Imprimir plan operativo (PDF)</button>${esLider()?'':'<button class="boton sec" id="plSusc">📅 Agregar a mi calendario</button>'}</div>
       <input id="plBusca" class="buscar" placeholder="Buscar actividad o ministerio…" value="${esc(planBusca)}">
-      <div class="leyenda plan-ley">${CATS.map(c=>`<span style="--c:${c[1]}">${c[0]}</span>`).join('')}<em class="alc-r">Regional</em><em class="alc-n">Nacional</em></div>
+      <div class="leyenda plan-ley">${CATS.map(c=>`<span style="--c:${c[1]}">${c[0]}</span>`).join('')}</div>
+      <div class="plan-alc"><em>Local</em><em class="alc-r">Regional</em><em class="alc-n">Nacional</em></div>
       <div id="plLista"></div>`;
     $('plPdf').onclick=async()=>{ usoMarca('PDF del plan'); cargando(1); $('plPdf').disabled=true;
       try{ const x=await llamar('appPlanPdf',token); if(!revisar(x))return;
