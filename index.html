@@ -275,6 +275,8 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   .personas{display:flex;flex-wrap:wrap;gap:6px}
   .persona{font-size:12px;font-weight:700;background:#f4f1ea;border-radius:20px;padding:4px 10px;color:var(--gris);max-width:100%;overflow:hidden;text-overflow:ellipsis}
   .persona.c{background:#fdf2e7;color:#a04d00}
+  .persona .quitar{border:0;background:none;color:var(--suave);font-size:15px;line-height:1;padding:0 0 0 6px;cursor:pointer;font-weight:800}
+  .agregar-int{margin:10px 0 12px}.agint-form{display:flex;gap:8px;margin-top:8px}.agint-form input{flex:1;margin:0}.agint-form .boton{width:auto;margin:0;padding:10px 14px}
   .reu{border-left:3px solid #bdbdbd;padding:6px 0 6px 12px;margin-bottom:8px}
   .reu .t-tit{font-size:14px}
   .boton-mini{border:0;background:var(--naranja);color:#fff;font-weight:800;border-radius:10px;padding:10px 14px;width:100%;margin-top:12px}
@@ -1054,7 +1056,9 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
       r.ministerios.forEach((m,i)=>{
         const coord=m.rol==='coordinador';
         html+=`<div class="min"><div class="min-cab"><b>${esc(m.nombre)}</b><span class="rol ${m.rol}">${coord?'Coordinas':'Equipo'}</span></div><div class="min-cuerpo">
-          <h3>Equipo</h3><div class="personas">${m.coordinadores.map(c=>`<span class="persona c">★ ${esc(c)}</span>`).join('')}${m.equipo.map(c=>`<span class="persona">${esc(c)}</span>`).join('')}</div>
+          <h3>Equipo</h3><div class="personas">${m.coordinadores.map(c=>`<span class="persona c">★ ${esc(c)}</span>`).join('')}${m.equipo.filter(c=>m.coordinadores.indexOf(c)<0).map(c=>`<span class="persona">${esc(c)}${coord?`<button class="quitar" data-quitar="${esc(c)}" data-min="${esc(m.nombre)}" aria-label="Quitar">×</button>`:''}</span>`).join('')}</div>
+          ${coord?`<div class="agregar-int"><button class="boton-mini" data-agint="${i}">+ Agregar integrante</button>
+            <div class="agint-form oculto" id="agint-${i}"><input type="email" inputmode="email" autocapitalize="off" placeholder="correo@gmail.com"><button class="boton" data-agok="${i}">Agregar</button></div></div>`:''}
           `;
         // Control mensual del coordinador: reunión del mes y actas pendientes
         if(m.control){
@@ -1096,6 +1100,24 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
       box.querySelectorAll('[data-prog]').forEach(b=>b.onclick=()=>verFormulario(null,r.ministerios[+b.dataset.prog].nombre));
       box.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>verFormulario(todas.find(x=>x.id===b.dataset.ed)));
       box.querySelectorAll('[data-can]').forEach(b=>b.onclick=()=>confirmarCancelar(todas.find(x=>x.id===b.dataset.can)));
+      // agregar / quitar integrantes (coordinadores)
+      box.querySelectorAll('[data-agint]').forEach(b=>b.onclick=()=>{ const f=$('agint-'+b.dataset.agint); f.classList.toggle('oculto'); if(!f.classList.contains('oculto')) f.querySelector('input').focus() });
+      box.querySelectorAll('[data-agok]').forEach(b=>b.onclick=async()=>{
+        const m=r.ministerios[+b.dataset.agok], inp=$('agint-'+b.dataset.agok).querySelector('input'), correo=inp.value.trim().toLowerCase();
+        if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)){aviso('Escribe un correo válido.',true);return}
+        b.disabled=true; cargando(1);
+        try{ const x=await llamar('appEquipoAgregar',token,m.nombre,correo); if(!revisar(x))return; aviso(x.msg); try{localStorage.removeItem('c_panel_'+quien())}catch(e){} verPanel() }
+        catch(e){aviso('Error: '+e.message,true)} finally{cargando(0); b.disabled=false} });
+      box.querySelectorAll('[data-quitar]').forEach(b=>b.onclick=()=>{
+        const correo=b.dataset.quitar, min=b.dataset.min;
+        $('mTitulo').textContent='¿Quitar del equipo?';
+        $('mTexto').innerHTML='<b>'+esc(correo)+'</b> saldrá del equipo de '+esc(min)+'. Ya no verá las reuniones del ministerio ni su calendario.';
+        $('mSi').textContent='Quitar'; $('modal').classList.add('on');
+        $('mNo').onclick=()=>{ $('modal').classList.remove('on'); $('mSi').textContent='Sí' };
+        $('mSi').onclick=async()=>{ $('modal').classList.remove('on'); $('mSi').textContent='Sí'; cargando(1);
+          try{ const x=await llamar('appEquipoQuitar',token,min,correo); if(!revisar(x))return; aviso(x.msg); try{localStorage.removeItem('c_panel_'+quien())}catch(e){} verPanel() }
+          catch(e){aviso('Error: '+e.message,true)} finally{cargando(0)} };
+      });
       box.querySelectorAll('[data-acta]').forEach(b=>b.onclick=()=>{ const ev=todas.find(x=>x.id===b.dataset.acta); if(!ev)return; const mm=r.ministerios.find(m=>norm(m.nombre)===norm(ev.ministerio))||{}; verActa(ev,mm.asistentes||[],mm.compromisos||[]) });
     }catch(e){box.innerHTML='<div class="vacio">No se pudo cargar: '+esc(e.message)+'</div>'}
   }
@@ -1464,7 +1486,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
   }
 
   // ---------- novedades
-  const ACC={'Subió fotos':['var(--naranja)','📷'],'Programó':['var(--oliva)','+'],'Cambió':['var(--azul)','✎'],'Reprogramó':['var(--azul)','↻'],'Canceló':['var(--rojo)','×'],'Equipo actualizado':['var(--amarillo)','★'],'Cerró acta':['#1e7a46','📝'],'Subió acta':['#1e7a46','📄']};
+  const ACC={'Subió fotos':['var(--naranja)','📷'],'Programó':['var(--oliva)','+'],'Cambió':['var(--azul)','✎'],'Reprogramó':['var(--azul)','↻'],'Canceló':['var(--rojo)','×'],'Equipo actualizado':['var(--amarillo)','★'],'Cerró acta':['#1e7a46','📝'],'Agregó integrante':['#1e7a46','＋'],'Quitó integrante':['#a1281c','－'],'Subió acta':['#1e7a46','📄']};
   function hace(iso){ const d=new Date(iso), s=(Date.now()-d)/1000;
     if(s<3600) return 'Hace '+Math.max(1,Math.round(s/60))+' min'; if(s<86400) return 'Hace '+Math.round(s/3600)+' h';
     if(s<7*86400){const n=Math.round(s/86400);return n<=1?'Ayer':'Hace '+n+' días'} return d.getDate()+' de '+MESES[d.getMonth()]; }
