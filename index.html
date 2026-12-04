@@ -241,7 +241,7 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   .amini{background:var(--tarjeta);border:1px solid var(--linea);border-radius:14px;padding:8px;cursor:pointer}
   .amini.actual{border-color:var(--naranja)}
   .atit{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}.atit b{font-size:14px}.atit span{font-size:11px;color:var(--suave);font-weight:700}
-  .agrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+  .agrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
   .agrid i{font-style:normal;font-size:10px;text-align:center;line-height:17px;border-radius:5px;color:var(--suave)}
   .agrid i[data-e]{background:var(--c);color:#fff;font-weight:800}
   .agrid i.fest{color:var(--rojo);font-weight:800}.agrid i.fest[data-e]{color:#fff;box-shadow:0 0 0 1.5px var(--rojo) inset}.agrid i.hoy{box-shadow:0 0 0 1.5px var(--texto) inset;color:var(--texto)}
@@ -250,7 +250,7 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   .mes{display:flex;align-items:center;justify-content:space-between;margin:8px 0 10px}
   .mes h2{margin:0}
   .flecha{background:var(--tarjeta);border:1px solid var(--linea);border-radius:12px;width:42px;height:42px;font-size:22px;color:var(--gris)}
-  .grilla{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .grilla{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
   .cab{font-size:11px;font-weight:800;color:var(--suave);text-align:center;padding:4px 0}
   button,.celda,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .celda{background:var(--tarjeta);border:1px solid var(--linea);border-radius:10px;min-height:52px;padding:5px 3px;text-align:center;cursor:pointer}
@@ -373,7 +373,7 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
     .ini-l h3{margin-top:14px}
     .hero{padding:30px 26px}.hero h1{font-size:34px}
     /* calendario grande con nombres */
-    #calCuerpo{display:grid;grid-template-columns:1fr 330px;gap:28px;align-items:start}
+    #calCuerpo{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:28px;align-items:start}
     .celda{min-height:104px;text-align:left;padding:6px 7px}
     .num{font-size:13px}
     .puntos{display:none}
