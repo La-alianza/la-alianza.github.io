@@ -1056,7 +1056,7 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
       r.ministerios.forEach((m,i)=>{
         const coord=m.rol==='coordinador';
         html+=`<div class="min"><div class="min-cab"><b>${esc(m.nombre)}</b><span class="rol ${m.rol}">${coord?'Coordinas':'Equipo'}</span></div><div class="min-cuerpo">
-          <h3>Equipo</h3><div class="personas">${m.coordinadores.map(c=>`<span class="persona c">★ ${esc(c)}</span>`).join('')}${m.equipo.filter(c=>m.coordinadores.indexOf(c)<0).map(c=>`<span class="persona">${esc(c)}${coord?`<button class="quitar" data-quitar="${esc(c)}" data-min="${esc(m.nombre)}" aria-label="Quitar">×</button>`:''}</span>`).join('')}</div>
+          <h3>Equipo</h3><div class="personas">${m.coordinadores.map(c=>`<span class="persona c">★ ${esc(c.nombre)}</span>`).join('')}${m.equipo.map(c=>`<span class="persona">${esc(c.nombre)}${coord?`<button class="quitar" data-quitar="${esc(c.id)}" data-nom="${esc(c.nombre)}" data-min="${esc(m.nombre)}" aria-label="Quitar">×</button>`:''}</span>`).join('')}</div>
           ${coord?`<div class="agregar-int"><button class="boton-mini" data-agint="${i}">+ Agregar integrante</button>
             <div class="agint-form oculto" id="agint-${i}"><input type="email" inputmode="email" autocapitalize="off" placeholder="correo@gmail.com"><button class="boton" data-agok="${i}">Agregar</button></div></div>`:''}
           `;
@@ -1109,9 +1109,9 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
         try{ const x=await llamar('appEquipoAgregar',token,m.nombre,correo); if(!revisar(x))return; aviso(x.msg); try{localStorage.removeItem('c_panel_'+quien())}catch(e){} verPanel() }
         catch(e){aviso('Error: '+e.message,true)} finally{cargando(0); b.disabled=false} });
       box.querySelectorAll('[data-quitar]').forEach(b=>b.onclick=()=>{
-        const correo=b.dataset.quitar, min=b.dataset.min;
+        const correo=b.dataset.quitar, nom=b.dataset.nom, min=b.dataset.min;
         $('mTitulo').textContent='¿Quitar del equipo?';
-        $('mTexto').innerHTML='<b>'+esc(correo)+'</b> saldrá del equipo de '+esc(min)+'. Ya no verá las reuniones del ministerio ni su calendario.';
+        $('mTexto').innerHTML='<b>'+esc(nom)+'</b> saldrá del equipo de '+esc(min)+'. Ya no verá las reuniones del ministerio ni su calendario.';
         $('mSi').textContent='Quitar'; $('modal').classList.add('on');
         $('mNo').onclick=()=>{ $('modal').classList.remove('on'); $('mSi').textContent='Sí' };
         $('mSi').onclick=async()=>{ $('modal').classList.remove('on'); $('mSi').textContent='Sí'; cargando(1);
@@ -1170,7 +1170,7 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
           <div class="evc-x"><input class="evObs" ${orto} placeholder="Motivo / observaciones">
             <div class="evc-r"><input class="evResp" ${orto} placeholder="Nuevo responsable (si cambia)"><input class="evFec" placeholder="Nueva fecha"></div></div></div>`).join('')}</div>`:''}
       <div class="acta-opc"><h3>${abiertos.length?'2':'1'}. ¿Quién asistió?</h3><p>Marca a cada miembro del equipo que estuvo en la reunión.</p>
-        ${equipo.length?`<div class="asis">${equipo.map(p=>`<label class="asi"><input type="checkbox" value="${esc(p.email)}"><span>${esc(p.nombre)}</span></label>`).join('')}</div>
+        ${equipo.length?`<div class="asis">${equipo.map(p=>`<label class="asi"><input type="checkbox" value="${esc(p.id)}"><span>${esc(p.nombre)}</span></label>`).join('')}</div>
           <div class="asis-tot" id="aTot">0 de ${equipo.length} asistieron</div>`:'<div class="t-det">No encontré el equipo de este ministerio en la hoja Equipos.</div>'}
         <label>OTROS ASISTENTES O INVITADOS (UNO POR RENGLÓN)</label><textarea id="aAsi" rows="2" ${orto} placeholder="Ej: Pastor Carlos"></textarea></div>
       <div class="acta-opc"><h3>${abiertos.length?'3':'2'}. ✍️ Escribe el acta aquí</h3><p>Se crea con la plantilla de la iglesia, queda en Drive y la reunión pasa a <b>Cerrada con acta</b>.</p>
@@ -1498,7 +1498,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
       let html=cab;
       if(!r.novedades.length) html+='<div class="vacio">'+(usuario.admin?'Todavía no hay novedades.':'Aquí aparecerán las reuniones que tú o los coordinadores de tus ministerios programen, cambien o cancelen.')+'</div>';
       r.novedades.forEach(n=>{ const a=ACC[n.accion]||['var(--gris)','•'];
-        const quien=n.quien===usuario.email?'Tú':(n.nombre||n.quien.split('@')[0]);
+        const quien=n.yo?'Tú':(n.quien||'');
         html+=`<div class="nov"><div class="ico" style="--c:${a[0]}">${a[1]}</div><div class="col"><div class="txt"><b>${esc(quien)}</b> ${esc(n.accion.toLowerCase())} · <b>${esc(n.ministerio)}</b><br>${esc(n.detalle)}</div>
           <div class="cuando">${esc(hace(n.cuando))}</div></div></div>`; });
       box.innerHTML=html;
@@ -1507,7 +1507,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
   async function revisarNovedades(){
     try{ const r=await llamar('appNovedades',token); if(!r||!r.ok)return;
       const visto=leer('abVisto_'+usuario.email)||'';
-      $('puntoNov').classList.toggle('oculto',!r.novedades.some(n=>n.cuando>visto&&n.quien!==usuario.email));
+      $('puntoNov').classList.toggle('oculto',!r.novedades.some(n=>n.cuando>visto&&!n.yo));
     }catch(e){}
   }
 
