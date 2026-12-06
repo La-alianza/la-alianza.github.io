@@ -1548,7 +1548,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     const box=$('tNovedades'); const cab='<h2>Novedades</h2><p class="sub">'+(usuario.admin?'Todo lo que los líderes han programado, cambiado o cancelado.':'Lo que tú y los coordinadores de tus ministerios han programado, cambiado o cancelado.')+'</p>';
     box.innerHTML=cab+'<div class="vacio">Cargando…</div>';
     try{ const r=await llamar('appNovedades',token); if(!revisar(r))return;
-      guardar('abVisto_'+usuario.email,clave(new Date())+'T'+new Date().toTimeString().slice(0,5)); $('puntoNov').classList.add('oculto');
+      guardar('abVisto_'+usuario.email,new Date().toISOString()); $('puntoNov').classList.add('oculto');
       let html=cab;
       if(!r.novedades.length) html+='<div class="vacio">'+(usuario.admin?'Todavía no hay novedades.':'Aquí aparecerán las reuniones que tú o los coordinadores de tus ministerios programen, cambien o cancelen.')+'</div>';
       r.novedades.forEach(n=>{ const a=ACC[n.accion]||['var(--gris)','•'];
@@ -1561,7 +1561,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
   async function revisarNovedades(){
     try{ const r=await llamar('appNovedades',token); if(!r||!r.ok)return;
       const visto=leer('abVisto_'+usuario.email)||'';
-      $('puntoNov').classList.toggle('oculto',!r.novedades.some(n=>n.cuando>visto&&!n.yo));
+      $('puntoNov').classList.toggle('oculto',!r.novedades.some(n=>new Date(n.cuando)>new Date(visto||0)&&!n.yo));
     }catch(e){}
   }
 
