@@ -120,6 +120,13 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   .vdd-txt{font-size:17px;font-weight:700;line-height:1.45;color:#2f2f2f;margin:8px 0 12px;position:relative}
   .vdd-ref{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:900;color:var(--gris)}
   .vdd-ref span{font-size:12px;font-weight:800;color:#fff;background:var(--naranja);border-radius:20px;padding:5px 11px;white-space:nowrap}
+  .mserv{margin-top:12px;background:#fff;border:1px solid var(--linea);border-radius:18px;padding:16px 16px 6px;position:relative;overflow:hidden}
+  .mserv:before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--naranja)}
+  .mserv-eti{font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--naranja)}
+  .mserv h4{margin:2px 0 8px;font-size:17px;font-weight:900;color:var(--gris)}
+  .mserv-f{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--linea)}
+  .mserv-f i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:5px}
+  .mserv-f b{display:block;font-size:15px;color:var(--gris)}.mserv-f span{display:block;font-size:13px;color:var(--suave);margin-top:1px}
   .btn-dev{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:14px;padding:14px 16px;margin-top:12px;color:#fff;
            background:linear-gradient(135deg,#2B3A67,#5A7FA6);box-shadow:0 6px 16px rgba(43,58,103,.18)}
   .btn-dev-ic{font-size:24px}.btn-dev span:nth-child(2){flex:1}.btn-dev b{display:block;font-size:16px}.btn-dev small{opacity:.85;font-size:12.5px}
@@ -415,6 +422,15 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   @media (min-width:900px) and (max-width:1250px){
     nav{right:calc(max(0px,(100vw - 1160px) / 2) + 70px)!important} nav button{padding:8px 9px!important;font-size:13.5px!important}
     .lbl-larga{display:none!important}.lbl-corta{display:inline!important} }
+  /* Inicio más liviano: versículo compacto y devocionales en una línea */
+  .vdd{padding:14px 16px 12px!important;border-radius:16px!important}
+  .vdd:before{font-size:84px!important;top:-14px!important}
+  .vdd-txt{font-size:15px!important;line-height:1.4!important;margin:5px 0 9px!important}
+  .mserv{padding:13px 16px 4px!important;border-radius:16px!important}.mserv h4{font-size:16px!important;margin-bottom:4px!important}
+  .mserv-f{padding:8px 0!important}
+  .btn-dev{padding:10px 14px!important;border-radius:12px!important;gap:10px!important}
+  .btn-dev-ic{font-size:18px!important}.btn-dev b{font-size:15px!important;display:inline!important}
+  .btn-dev small{display:inline!important;margin-left:6px}
   .oculto{display:none!important}
 </style>
 </head>
@@ -658,7 +674,14 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
       if(r.versiculo&&r.versiculo.texto) html+=`<a class="vdd" target="_blank" href="${esc(r.versiculo.url)}"><div class="vdd-eti">Versículo del día</div>
         <div class="vdd-txt">${esc(r.versiculo.texto)}</div><div class="vdd-ref">${esc(r.versiculo.ref)}${r.versiculo.version?' · '+esc(r.versiculo.version):''}<span>Leer ›</span></div></a>`;
       setTimeout(()=>{ if($('btnSuscribir')) $('btnSuscribir').onclick=verSuscribir },0);
-      html+=`<button class="btn-dev" id="irDev"><span class="btn-dev-ic">🎧</span><span><b>Devocionales</b><small>Escucha el devocional de hoy</small></span><i>›</i></button>`;
+      if(r.servicios&&r.servicios.items&&r.servicios.items.length){ const dd=deClave(r.servicios.domingo), esHoy=r.servicios.domingo===r.hoy;
+        const tit=s=>String(s).toLowerCase().replace(/(^|\s)(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+        html+=`<div class="mserv"><div class="mserv-eti">🙋 Mis servicios esta semana</div>
+          <h4>${esHoy?'Hoy':'Este domingo'} ${dd.getDate()} de ${MESES[dd.getMonth()]}</h4>`+
+          r.servicios.items.map(x=>`<div class="mserv-f"><i style="background:${SERV_COL[x.area]||(/^Aseo/.test(x.area)?'#7F8219':'#555')}"></i><div>
+            <b>${esc(x.rol||nombreArea(x.area))}</b><span>${esc(nombreArea(x.area).toUpperCase())}${x.grupo?' · '+esc(x.grupo):''}</span>
+            ${x.con&&x.con.length?`<span>Con ${esc(x.con.map(tit).join(', '))}</span>`:''}</div></div>`).join('')+'</div>'; }
+      html+=`<button class="btn-dev" id="irDev"><span class="btn-dev-ic">🎧</span><span><b>Devocionales</b><small>· el de hoy</small></span><i>›</i></button>`;
       html+='</div><div class="ini-l"><h3>'+(r.extendido?'Próximas actividades':'Lo que viene')+'</h3>';
       const porDia={}; evs.forEach(ev=>{ if(ev!==sig)(porDia[ev.fecha]=porDia[ev.fecha]||[]).push(ev) });
       const limite=clave(new Date(deClave(r.hoy).getTime()+21*864e5));
