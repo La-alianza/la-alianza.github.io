@@ -573,7 +573,7 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
 
   // Llama al servidor. Si no responde en 25 s se cancela, para que la pantalla nunca quede pegada esperando.
   function llamar(fn,...args){
-    const LIMITE=/^appAsistencia|^appSeguimiento|^appFichaNuevo/.test(fn)?60000:25000;   // listas grandes: más paciencia con datos móviles
+    const LIMITE=/^appCentral/.test(fn)?120000:/^appAsistencia|^appSeguimiento|^appFichaNuevo|^appImprimirHV/.test(fn)?60000:25000;   // listas grandes: más paciencia con datos móviles
     if(window.google&&google.script&&google.script.run)
       return new Promise((ok,mal)=>{ const t=setTimeout(()=>mal(new Error('La conexión está lenta')),LIMITE);
         google.script.run.withSuccessHandler(r=>{clearTimeout(t);ok(r)}).withFailureHandler(e=>{clearTimeout(t);mal(e)})[fn](...args) });
@@ -1671,7 +1671,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     const box=$('tAsis'); pestana('tAsis'); window.scrollTo(0,0);
     const k='c_central', c=leerJ(k);
     if(c&&c.ok) pintarCentral(c,true); else box.innerHTML='<h2>📊 Central de datos</h2><div class="vacio">Cargando…</div>';
-    try{ const r=await llamar('appCentral',token,{sync:!!sync}); if(!revisar(r)){ if(!c) pestana('tPanel'); return }
+    try{ const r=await llamar('appCentral',token,{}); if(!revisar(r)){ if(!c) pestana('tPanel'); return }
       guardarJ(k,r); if(!$('tAsis').classList.contains('oculto')) pintarCentral(r,false);
     }catch(e){ if(!c) box.innerHTML+=`<div class="vacio">No se pudo cargar: ${esc(e.message)}</div>`; else aviso('Conexión lenta: mostrando lo último guardado',true) }
   }
@@ -1700,6 +1700,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
   function pintarCentral(r,deCache){
     const box=$('tAsis'), c=r.conteo||{}, st=r.stats||{}, al=r.alertas||{};
     let h=`<h2>📊 Central de datos</h2><p class="sub">Todo sale de la pestaña <b>Base general</b> y de la asistencia. ${deCache?'⏳ Actualizando…':''}</p>
+      ${r.admin?`<div class="as-info">Datos al día: ${esc(r.sincronizada||'—')} · se actualiza sola cada hora · <a href="#" id="cSync">🔄 Actualizar ahora</a></div>`:''}
       <div class="seg-res"><div><b>${st.membresia||0}</b><span>Membresía</span></div><div><b>${st.asistenciaPromedio||0}</b><span>Asistencia promedio</span></div><div><b>${al['PEDIR HOJA DE VIDA']||0}</b><span>🟠 Pedir hoja de vida</span></div></div>
       <div class="chips est-chips">${EST_ORD.filter(e=>c[e]).map(e=>`<button data-est="${e}" style="--c:${EST_COL[e]}"><i></i>${e.charAt(0)+e.slice(1).toLowerCase()} <b>${c[e]}</b></button>`).join('')}</div>
       <details class="informe"><summary>📑 Números para el informe a la organización</summary><table class="seg-tab">
@@ -1717,6 +1718,9 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
       ${!r.formulario&&r.admin?'<div class="as-info">Para el botón «Pedir hoja de vida» por WhatsApp, pon el enlace del formulario en HV_FORMULARIO_URL (Servidor.gs).</div>':''}
       <datalist id="dlGrupos">${(r.grupos||[]).map(g=>`<option value="${esc(g)}">`).join('')}</datalist><div id="segLista"></div>`;
     box.innerHTML=h;
+    if($('cSync')) $('cSync').onclick=async e=>{ e.preventDefault(); cargando(1); aviso('Actualizando la base… puede tardar 1–2 minutos');
+      try{ const x=await llamar('appCentral',token,{sync:1}); if(revisar(x)){ guardarJ('c_central',x); TODOS=null; pintarCentral(x,false); aviso('Base general al día ✓') } }
+      catch(er){ aviso('Sigue actualizando en segundo plano; vuelve a abrir en un rato',true) } finally{cargando(0)} };
     const pinta=t=>{ const L=$('segLista');
       if(t==='buscar'||t.startsWith('est:')){ return buscarCentral(r,t.startsWith('est:')?t.slice(4):'') }
       const ps=r[t]||[]; L.innerHTML=ps.length?ps.slice(0,150).map(p=>tarjetaPersona(p,r)).join('')+(ps.length>150?`<div class="as-info">Mostrando 150 de ${ps.length}. Usa 🔎 Buscar.</div>`:''):'<div class="vacio">Nadie en esta lista. 🙌</div>';
