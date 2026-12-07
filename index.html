@@ -567,7 +567,7 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
 
   // Llama al servidor. Si no responde en 25 s se cancela, para que la pantalla nunca quede pegada esperando.
   function llamar(fn,...args){
-    const LIMITE=25000;
+    const LIMITE=/^appAsistencia|^appSeguimiento|^appFichaNuevo/.test(fn)?60000:25000;   // listas grandes: más paciencia con datos móviles
     if(window.google&&google.script&&google.script.run)
       return new Promise((ok,mal)=>{ const t=setTimeout(()=>mal(new Error('La conexión está lenta')),LIMITE);
         google.script.run.withSuccessHandler(r=>{clearTimeout(t);ok(r)}).withFailureHandler(e=>{clearTimeout(t);mal(e)})[fn](...args) });
@@ -1569,13 +1569,27 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     const fecha=opc.fecha||(AS&&AS.tipo===tipo?AS.fecha:domingoReciente());
     const servicio=opc.servicio||(AS&&AS.tipo===tipo?AS.servicio:(new Date().getHours()<10?'7:00 AM':'10:30 AM'));
     const salon=tipo==='ninos'?(opc.salon||(AS&&AS.salon)||''):'';
-    box.innerHTML=`<h2>${tipo==='ninos'?'Asistencia niños':'Tomar asistencia'}</h2><div class="vacio">Cargando la lista…</div>`;
-    try{ const r=await llamar('appAsistencia',token,{tipo,fecha,servicio,salon}); if(!revisar(r)){pestana('tPanel');return}
-      AS={tipo,fecha:r.fecha,servicio:r.servicio,salon,personas:r.personas,salones:r.salones,servicios:r.servicios,reg:r.reg,
-          ini:new Set(r.personas.filter(p=>p.m).map(p=>p.id)),marc:new Set(r.personas.filter(p=>p.m).map(p=>p.id)),nuevos:[],filtro:'frec',q:''};
-      if(tipo==='ninos'&&!AS.salon) AS.salon='';
-      pintarAsis();
-    }catch(e){ box.innerHTML+=`<div class="vacio">No se pudo cargar: ${esc(e.message)}</div>` }
+    const kc='c_asis_'+tipo, cache=leerJ(kc);
+    const armar=(r,conMarcas)=>{
+      const ps=r.p.map(x=>({id:x[0],n:x[1],ult:x[2],estado:x[3],m:conMarcas&&!!x[4],salon:x[5]}));
+      AS={tipo,fecha,servicio,salon,personas:ps,salones:r.salones,servicios:r.servicios,reg:conMarcas?r.reg:null,sinRed:!conMarcas,
+          ini:new Set(ps.filter(p=>p.m).map(p=>p.id)),marc:new Set(ps.filter(p=>p.m).map(p=>p.id)),nuevos:[],filtro:'frec',q:''};
+    };
+    // 1) al instante: la lista guardada en el celular (sin marcas) mientras llega la del servidor
+    if(cache&&cache.p){ armar(cache,false); pintarAsis(); }
+    else box.innerHTML=`<h2>${tipo==='ninos'?'Asistencia niños':'Tomar asistencia'}</h2><div class="vacio">Cargando la lista… (la primera vez tarda un poco)</div>`;
+    try{ const r=await llamar('appAsistencia',token,{tipo,fecha,servicio,salon,v2:1}); if(!revisar(r)){ if(!cache) pestana('tPanel'); return }
+      guardarJ(kc,{p:r.p.map(x=>[x[0],x[1],x[2],x[3],0,x[5]]),salones:r.salones,servicios:r.servicios});
+      // si ya empezó a marcar con la lista guardada, se conservan sus marcas
+      const yaMarco=AS&&AS.sinRed&&(AS.marc.size||AS.nuevos.length)?{marc:AS.marc,nuevos:AS.nuevos,q:AS.q,filtro:AS.filtro}:null;
+      armar(r,true);
+      if(yaMarco){ yaMarco.marc.forEach(id=>AS.marc.add(id)); AS.nuevos=yaMarco.nuevos; AS.q=yaMarco.q; AS.filtro=yaMarco.filtro }
+      if(!$('tAsis').classList.contains('oculto')) pintarAsis();
+    }catch(e){
+      if(cache){ AS.sinRed=true; aviso('Conexión lenta: puedes marcar igual y guardar cuando mejore la señal.',true); pintarAsis() }
+      else box.innerHTML=`<h2>${tipo==='ninos'?'Asistencia niños':'Tomar asistencia'}</h2><div class="vacio">No se pudo cargar (${esc(e.message)}).<br><br><button class="boton" id="asReint">Reintentar</button></div>`,
+           $('asReint').onclick=()=>verAsis(tipo,opc);
+    }
   }
   function pintarAsis(){
     const box=$('tAsis'), ni=AS.tipo==='ninos';
@@ -1584,7 +1598,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
       <div class="chips" id="asServ">${AS.servicios.map(s=>`<button data-s="${s}" class="${s===AS.servicio?'on':''}">${s}</button>`).join('')}</div>`;
     if(ni) h+=`<div class="chips" id="asSalon">${AS.salones.map(s=>`<button data-sa="${esc(s)}" class="${s===AS.salon?'on':''}">${esc(s)}</button>`).join('')}</div>`;
     if(ni&&!AS.salon){ box.innerHTML=h+'<div class="vacio">Escoge tu salón.</div>'; enlazarAsisCab(); return }
-    h+=`<div class="as-info">${AS.reg&&AS.reg.quien?`Tomada por <b>${esc(AS.reg.quien)}</b>${AS.reg.cuando?' · '+esc(AS.reg.cuando):''}`:'Todavía nadie ha tomado esta lista.'}</div>
+    h+=`<div class="as-info">${AS.sinRed?'⏳ Cargando las marcas de este servicio… ya puedes ir marcando.':AS.reg&&AS.reg.quien?`Tomada por <b>${esc(AS.reg.quien)}</b>${AS.reg.cuando?' · '+esc(AS.reg.cuando):''}`:'Todavía nadie ha tomado esta lista.'}</div>
       <input class="as-busca" id="asQ" placeholder="🔍 Buscar por nombre…" value="${esc(AS.q)}" autocomplete="off">`;
     if(!ni) h+=`<div class="chips" id="asFil"><button data-f="frec" class="${AS.filtro==='frec'?'on':''}">Los que vienen</button><button data-f="todos" class="${AS.filtro==='todos'?'on':''}">Todos</button><button data-f="marc" class="${AS.filtro==='marc'?'on':''}">Marcados</button></div>`;
     h+=`<div class="agint-form oculto" id="asNvBox" style="display:flex;gap:8px;margin-bottom:8px"><input id="asNvN" class="as-busca" style="margin:0" placeholder="${ni?'Nombre del niño o niña nuevo':'Nombre de la persona nueva'}" autocomplete="off"><button class="boton" id="asNvOk" style="width:auto;margin:0;padding:0 16px">Agregar</button></div>`;
@@ -1630,7 +1644,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     cargando(1);
     try{ const r=await llamar('appAsistenciaGuardar',token,{tipo:AS.tipo,fecha:AS.fecha,servicio:AS.servicio,salon:AS.salon,poner,quitar,nuevos:AS.nuevos,ninos});
       if(!revisar(r))return; aviso(r.msg); verAsis(AS.tipo,{fecha:AS.fecha,servicio:AS.servicio,salon:AS.salon});
-    }catch(e){aviso('Error: '+e.message,true)} finally{cargando(0)}
+    }catch(e){aviso('No se guardó ('+e.message+'). Tus marcas siguen aquí: vuelve a tocar Guardar.',true)} finally{cargando(0)}
   }
 
   async function verSeguimiento(){
