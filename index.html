@@ -1713,7 +1713,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
       r.totales.map(t=>`<tr><td><b>${fCorta(t.domingo)}</b>${r.admin&&t.quien?`<br><small style="color:var(--suave)">${esc(t.quien)}</small>`:''}</td><td>${t.a7||0}</td><td>${t.a10||0}</td><td>${t.a10solo||0}</td><td>${t.jov||0}</td><td>${t.ninos||0}${t.ninosConteo?'*':''}</td><td><b>${t.unicos||0}</b></td></tr>`).join('')+
       `</table></div><div class="as-info">«10:30 sin rep.» no cuenta a quien ya vino a las 7:00. «Total únicos» = personas distintas en la semana (7:00, 10:30 y jueves), cada una una sola vez, más los niños.${r.totales.some(t=>t.ninosConteo)?' * Niños por conteo general.':''}</div>`; }
     h+=`<div class="chips" id="segTabs">
-        <button data-t="noVuelto" class="on">🔴 No han vuelto (${r.noVuelto.length})</button><button data-t="pedirHV">🟠 Pedir HV (${(r.pedirHV||[]).length})</button>
+        <button data-t="noVuelto" class="on">🔴 No han vuelto (${al['NO HA VUELTO']||r.noVuelto.length})</button><button data-t="pedirHV">🟠 Pedir HV (${al['PEDIR HOJA DE VIDA']||(r.pedirHV||[]).length})</button>
         <button data-t="nuevos">🟡 Nuevos (${r.nuevos.length})</button><button data-t="sinGrupo">🟢 Sin grupo de vida (${r.sinGrupo.length})</button><button data-t="buscar">🔎 Buscar</button></div>
       ${!r.formulario&&r.admin?'<div class="as-info">Para el botón «Pedir hoja de vida» por WhatsApp, pon el enlace del formulario en HV_FORMULARIO_URL (Servidor.gs).</div>':''}
       <datalist id="dlGrupos">${(r.grupos||[]).map(g=>`<option value="${esc(g)}">`).join('')}</datalist><div id="segLista"></div>`;
