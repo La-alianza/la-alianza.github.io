@@ -1717,7 +1717,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
       r.totales.map(t=>`<tr><td><b>${fCorta(t.domingo)}</b>${r.admin&&t.quien?`<br><small style="color:var(--suave)">${esc(t.quien)}</small>`:''}</td><td>${t.a7||0}</td><td>${t.a10||0}</td><td>${t.a10solo||0}</td><td>${t.jov||0}</td><td>${t.ninos||0}${t.ninosConteo?'*':''}</td><td><b>${t.unicos||0}</b></td></tr>`).join('')+
       `</table></div><div class="as-info">«10:30 sin rep.» no cuenta a quien ya vino a las 7:00. «Total únicos» = personas distintas en la semana (7:00, 10:30 y jueves), cada una una sola vez, más los niños.${r.totales.some(t=>t.ninosConteo)?' * Niños por conteo general.':''}</div>`; }
     h+=`<div class="chips" id="segTabs">
-        <button data-t="noVuelto" class="on">🔴 No han vuelto (${al['NO HA VUELTO']||r.noVuelto.length})</button><button data-t="pedirHV">🟠 Pedir HV (${al['PEDIR HOJA DE VIDA']||(r.pedirHV||[]).length})</button>
+        ${(r.porPerder||[]).length?`<button data-t="porPerder">⚠️ Por perder membresía (${r.porPerder.length})</button>`:''}<button data-t="noVuelto" class="on">🔴 No han vuelto (${al['NO HA VUELTO']||r.noVuelto.length})</button><button data-t="pedirHV">🟠 Pedir HV (${al['PEDIR HOJA DE VIDA']||(r.pedirHV||[]).length})</button>
         <button data-t="nuevos">🟡 Nuevos (${r.nuevos.length})</button><button data-t="sinGrupo">🟢 Sin grupo de vida (${r.sinGrupo.length})</button><button data-t="buscar">🔎 Buscar</button></div>
       ${!r.formulario&&r.admin?'<div class="as-info">Para el botón «Pedir hoja de vida» por WhatsApp, pon el enlace del formulario en HV_FORMULARIO_URL (Servidor.gs).</div>':''}
       <datalist id="dlGrupos">${(r.grupos||[]).map(g=>`<option value="${esc(g)}">`).join('')}</datalist><div id="segLista"></div>`;
@@ -1727,7 +1727,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
       catch(er){ aviso('Sigue actualizando en segundo plano; vuelve a abrir en un rato',true) } finally{cargando(0)} };
     const pinta=t=>{ const L=$('segLista');
       if(t==='buscar'||t.startsWith('est:')){ return buscarCentral(r,t.startsWith('est:')?t.slice(4):'') }
-      const ps=r[t]||[]; L.innerHTML=ps.length?ps.slice(0,150).map(p=>tarjetaPersona(p,r)).join('')+(ps.length>150?`<div class="as-info">Mostrando 150 de ${ps.length}. Usa 🔎 Buscar.</div>`:''):'<div class="vacio">Nadie en esta lista. 🙌</div>';
+      const ps=r[t]||[]; L.innerHTML=(t==='porPerder'&&ps.length?'<div class="as-info">⚠️ Miembros que llevan más de 2 meses sin venir. Si cumplen 3 meses pasan a <b>Ausente</b> y dejan de contar en la membresía. Llámalos antes.</div>':'')+(ps.length?ps.slice(0,150).map(p=>tarjetaPersona(p,r)).join('')+(ps.length>150?`<div class="as-info">Mostrando 150 de ${ps.length}. Usa 🔎 Buscar.</div>`:''):'<div class="vacio">Nadie en esta lista. 🙌</div>');
       enlazarTarjetas(L,r) };
     $('segTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ $('segTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); pinta(b.dataset.t) });
     box.querySelectorAll('[data-est]').forEach(b=>b.onclick=()=>{ $('segTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.t==='buscar')); pinta('est:'+b.dataset.est) });
