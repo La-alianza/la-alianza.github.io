@@ -1563,6 +1563,13 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
   function domingoReciente(){ const d=new Date(); d.setDate(d.getDate()-d.getDay()); return clave(d) }
   const fCorta=k=>{ if(!k)return ''; const d=deClave(k); return d.getDate()+' '+MES3[d.getMonth()] };
   let AS=null;   // estado de la lista abierta
+  // borrador en el celular: si se sale de la app o cambia de pestaña, lo marcado no se pierde
+  const kBorr=()=>'b_asis_'+AS.tipo+'_'+AS.fecha+'_'+AS.servicio+'_'+(AS.salon||'');
+  function guardarBorrador(){ if(!AS)return;
+    const add=[...AS.marc].filter(id=>!AS.ini.has(id)), rem=[...AS.ini].filter(id=>!AS.marc.has(id));
+    try{ if(add.length||rem.length||AS.nuevos.length) guardarJ(kBorr(),{add,rem,nuevos:AS.nuevos,t:Date.now()}); else localStorage.removeItem(kBorr()) }catch(e){} }
+  function aplicarBorrador(){ const b=leerJ(kBorr()); if(!b||Date.now()-b.t>3*864e5) return false;
+    b.add.forEach(id=>AS.marc.add(id)); b.rem.forEach(id=>AS.marc.delete(id)); AS.nuevos=b.nuevos||[]; return !!(b.add.length||b.rem.length||AS.nuevos.length) }
   async function verAsis(tipo,opc){
     opc=opc||{};
     const box=$('tAsis'); pestana('tAsis'); window.scrollTo(0,0);
@@ -1576,14 +1583,16 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
           ini:new Set(ps.filter(p=>p.m).map(p=>p.id)),marc:new Set(ps.filter(p=>p.m).map(p=>p.id)),nuevos:[],filtro:'frec',q:''};
     };
     // 1) al instante: la lista guardada en el celular (sin marcas) mientras llega la del servidor
-    if(cache&&cache.p){ armar(cache,false); pintarAsis(); }
+    if(cache&&cache.p){ armar(cache,false); aplicarBorrador(); pintarAsis(); }
     else box.innerHTML=`<h2>${tipo==='ninos'?'Asistencia niños':'Tomar asistencia'}</h2><div class="vacio">Cargando la lista… (la primera vez tarda un poco)</div>`;
     try{ const r=await llamar('appAsistencia',token,{tipo,fecha,servicio,salon,v2:1}); if(!revisar(r)){ if(!cache) pestana('tPanel'); return }
       guardarJ(kc,{p:r.p.map(x=>[x[0],x[1],x[2],x[3],0,x[5]]),salones:r.salones,servicios:r.servicios});
       // si ya empezó a marcar con la lista guardada, se conservan sus marcas
       const yaMarco=AS&&AS.sinRed&&(AS.marc.size||AS.nuevos.length)?{marc:AS.marc,nuevos:AS.nuevos,q:AS.q,filtro:AS.filtro}:null;
       armar(r,true);
+      const habia=aplicarBorrador();
       if(yaMarco){ yaMarco.marc.forEach(id=>AS.marc.add(id)); AS.nuevos=yaMarco.nuevos; AS.q=yaMarco.q; AS.filtro=yaMarco.filtro }
+      if(habia) aviso('Recuperamos lo que habías marcado sin guardar ✓');
       if(!$('tAsis').classList.contains('oculto')) pintarAsis();
     }catch(e){
       if(cache){ AS.sinRed=true; aviso('Conexión lenta: puedes marcar igual y guardar cuando mejore la señal.',true); pintarAsis() }
@@ -1610,7 +1619,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     $('asQ').oninput=()=>{ AS.q=$('asQ').value; pintarLista() };
     if($('asFil')) $('asFil').querySelectorAll('button').forEach(b=>b.onclick=()=>{ AS.filtro=b.dataset.f; $('asFil').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); pintarLista() });
     $('asNuevo').onclick=()=>{ $('asNvBox').classList.remove('oculto'); $('asNvN').focus() };
-    const agregarNv=()=>{ const n=$('asNvN').value.trim(); if(!n)return; AS.nuevos.push(n); $('asNvN').value=''; $('asNvBox').classList.add('oculto'); pintarLista(); aviso('Agregado: '+n) };
+    const agregarNv=()=>{ const n=$('asNvN').value.trim(); if(!n)return; if(AS.nuevos.some(x=>norm(x)===norm(n))){aviso('Ya lo agregaste');return} AS.nuevos.push(n); guardarBorrador(); $('asNvN').value=''; $('asNvBox').classList.add('oculto'); pintarLista(); aviso('Agregado: '+n) };
     $('asNvOk').onclick=agregarNv; $('asNvN').onkeydown=e=>{ if(e.key==='Enter') agregarNv() };
     $('asGuardar').onclick=guardarAsis;
   }
@@ -1632,8 +1641,8 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     if(!ps.length&&!AS.nuevos.length) h+=`<div class="vacio" style="padding:16px">${q?'No está en la lista. Usa «+ Nuevo» para agregarlo.':'No hay personas en esta lista todavía. Usa «+ Nuevo».'}</div>`;
     $('asLista').innerHTML=h;
     $('asLista').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{ const id=b.dataset.id; AS.marc.has(id)?AS.marc.delete(id):AS.marc.add(id);
-      const on=AS.marc.has(id); b.classList.toggle('on',on); b.querySelector('i').textContent=on?'✓':''; contarAsis() });
-    $('asLista').querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>{ AS.nuevos.splice(+b.dataset.nv,1); pintarLista() });
+      const on=AS.marc.has(id); b.classList.toggle('on',on); b.querySelector('i').textContent=on?'✓':''; contarAsis(); guardarBorrador() });
+    $('asLista').querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>{ AS.nuevos.splice(+b.dataset.nv,1); guardarBorrador(); pintarLista() });
     contarAsis();
   }
   function contarAsis(){ const ni=AS.tipo==='ninos';
@@ -1643,7 +1652,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     const ninos=$('asNinos')?$('asNinos').value:'';
     cargando(1);
     try{ const r=await llamar('appAsistenciaGuardar',token,{tipo:AS.tipo,fecha:AS.fecha,servicio:AS.servicio,salon:AS.salon,poner,quitar,nuevos:AS.nuevos,ninos});
-      if(!revisar(r))return; aviso(r.msg); verAsis(AS.tipo,{fecha:AS.fecha,servicio:AS.servicio,salon:AS.salon});
+      if(!revisar(r))return; try{localStorage.removeItem(kBorr())}catch(e){} aviso(r.msg); verAsis(AS.tipo,{fecha:AS.fecha,servicio:AS.servicio,salon:AS.salon});
     }catch(e){aviso('No se guardó ('+e.message+'). Tus marcas siguen aquí: vuelve a tocar Guardar.',true)} finally{cargando(0)}
   }
 
