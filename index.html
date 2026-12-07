@@ -460,6 +460,9 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   .chip-est{display:inline-block;font-size:10.5px;font-weight:900;color:#fff;background:var(--c);border-radius:6px;padding:1px 7px;vertical-align:2px;margin-left:4px}
   .est-chips button{display:inline-flex;align-items:center;gap:6px}.est-chips i{width:9px;height:9px;border-radius:50%;background:var(--c)}
   .est-chips b{color:var(--c)}
+  .est-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:0 0 10px}
+  .est-grid button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--linea);border-left:4px solid var(--c);background:#fff;border-radius:10px;padding:6px 9px;font-weight:800;font-size:13px;color:var(--gris)}
+  .est-grid .et{display:flex;align-items:center;gap:6px}.est-grid small{font-weight:400;font-size:9.5px;line-height:1.2;color:#aaa}
   .tabla-sem{overflow-x:auto}.tabla-sem .seg-tab{min-width:440px}.tabla-sem th{font-size:10px}
   .informe{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:10px 12px;margin:0 0 14px}.informe summary{font-weight:800;cursor:pointer}
   .informe .seg-tab{margin:10px 0 0}.informe td:last-child{text-align:right}
@@ -1666,6 +1669,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
   }
 
   const EST_COL={'MIEMBRO OFICIAL':'#5b8c2a','MIEMBRO ASISTENTE':'#2f6aa3','ASISTENTE':'#7a5c99','NUEVO':'#d39b0b','VISITA':'#999','AUSENTE':'#777','SIN ASISTENCIA REGISTRADA':'#c55a11','TRASLADO':'#999','FALLECIDO':'#999','DESERCIÓN':'#999'};
+  const EST_DESC={'MIEMBRO OFICIAL':'Bautizado y sirve en un ministerio','MIEMBRO ASISTENTE':'Bautizado, aún no sirve','ASISTENTE':'Viene seguido (3+ veces en 12 sem.), no bautizado','NUEVO':'Vino por primera vez hace menos de 3 meses','VISITA':'Viene de vez en cuando, no bautizado','AUSENTE':'Más de 3 meses sin venir','SIN ASISTENCIA REGISTRADA':'Está en la base pero nunca se ha marcado','TRASLADO':'Se fue a otra iglesia o ciudad (a mano)','DESERCIÓN':'Dejó la iglesia (a mano)','FALLECIDO':'Falleció (a mano)'};
   const EST_ORD=['MIEMBRO OFICIAL','MIEMBRO ASISTENTE','ASISTENTE','NUEVO','VISITA','AUSENTE','SIN ASISTENCIA REGISTRADA','TRASLADO','DESERCIÓN','FALLECIDO'];
   async function verSeguimiento(sync){
     const box=$('tAsis'); pestana('tAsis'); window.scrollTo(0,0);
@@ -1702,7 +1706,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     let h=`<h2>📊 Central de datos</h2><p class="sub">Todo sale de la pestaña <b>Base general</b> y de la asistencia. ${deCache?'⏳ Actualizando…':''}</p>
       ${r.admin?`<div class="as-info">Datos al día: ${esc(r.sincronizada||'—')} · se actualiza sola cada hora · <a href="#" id="cSync">🔄 Actualizar ahora</a></div>`:''}
       <div class="seg-res"><div><b>${st.membresia||0}</b><span>Membresía</span></div><div><b>${st.asistenciaPromedio||0}</b><span>Asistencia promedio</span></div><div><b>${al['PEDIR HOJA DE VIDA']||0}</b><span>🟠 Pedir hoja de vida</span></div></div>
-      <div class="chips est-chips">${EST_ORD.filter(e=>c[e]).map(e=>`<button data-est="${e}" style="--c:${EST_COL[e]}"><i></i>${e.charAt(0)+e.slice(1).toLowerCase()} <b>${c[e]}</b></button>`).join('')}</div>
+      <div class="est-chips est-grid">${EST_ORD.filter(e=>c[e]).map(e=>`<button data-est="${e}" style="--c:${EST_COL[e]}"><span class="et"><i></i>${e.charAt(0)+e.slice(1).toLowerCase()} <b>${c[e]}</b></span><small>${EST_DESC[e]||''}</small></button>`).join('')}</div>
       <details class="informe"><summary>📑 Números para el informe a la organización</summary><table class="seg-tab">
         <tr><td>Membresía (miembros oficiales + asistentes)</td><td><b>${st.membresia||0}</b></td></tr>
         <tr><td>Bautizados activos</td><td><b>${st.bautizadosActivos||0}</b></td></tr>
