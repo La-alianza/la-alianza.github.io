@@ -422,6 +422,45 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   @media (min-width:900px) and (max-width:1250px){
     nav{right:calc(max(0px,(100vw - 1160px) / 2) + 70px)!important} nav button{padding:8px 9px!important;font-size:13.5px!important}
     .lbl-larga{display:none!important}.lbl-corta{display:inline!important} }
+  /* ---------- asistencia */
+  .asis-acc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px}
+  .asis-acc button{text-align:left;background:#fff;border:1px solid var(--linea);border-radius:14px;padding:11px 12px;color:var(--gris)}
+  .asis-acc span{font-size:20px;display:block}.asis-acc b{display:block;font-size:14px;margin-top:2px}.asis-acc small{color:var(--suave);font-size:11.5px}
+  .as-cab{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}
+  .as-cab input[type=date]{font:inherit;font-weight:800;border:1px solid var(--linea);border-radius:10px;padding:8px 10px;background:#fff}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+  .chips button{border:1px solid var(--linea);background:#fff;border-radius:20px;padding:7px 12px;font-weight:800;font-size:13px;color:var(--gris)}
+  .chips button.on{background:var(--naranja);border-color:var(--naranja);color:#fff}
+  .as-busca{width:100%;font:inherit;border:1px solid var(--linea);border-radius:12px;padding:11px 12px;margin-bottom:8px;background:#fff}
+  .as-info{font-size:12.5px;color:var(--suave);margin:-2px 0 8px}
+  .as-lista{background:#fff;border:1px solid var(--linea);border-radius:14px;overflow:hidden;margin-bottom:110px}
+  .as-p{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid #f0ece6;background:#fff;padding:12px 14px;color:var(--gris)}
+  .as-p:last-child{border-bottom:0}
+  .as-p i{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid #cfc8bd;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;color:#fff}
+  .as-p.on{background:#f3f8ec}.as-p.on i{background:#5b8c2a;border-color:#5b8c2a}
+  .as-p b{display:block;font-size:15px}.as-p small{display:block;color:var(--suave);font-size:12px;margin-top:1px}
+  .as-p .nuevo{font-size:10.5px;font-weight:900;color:#fff;background:var(--naranja);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+  .as-barra{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:30;background:rgba(255,255,255,.97);border-top:1px solid var(--linea);
+            padding:10px 14px;display:flex;gap:8px;align-items:center;max-width:620px;margin:0 auto;box-shadow:0 -6px 16px rgba(0,0,0,.06)}
+  .as-barra .boton{margin:0;flex:1}.as-barra .sec{flex:0 0 auto;width:auto;padding-left:14px;padding-right:14px}
+  .as-barra label{font-size:11px;font-weight:800;color:var(--suave);display:flex;flex-direction:column;align-items:center}
+  .as-barra label input{width:56px;font:inherit;font-weight:900;text-align:center;border:1px solid var(--linea);border-radius:8px;padding:6px 4px}
+  .seg-res{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}
+  .seg-res div{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:10px 12px}
+  .seg-res b{display:block;font-size:24px}.seg-res span{font-size:12px;color:var(--suave);font-weight:800}
+  .seg-tab{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--linea);border-radius:14px;overflow:hidden;font-size:13px;margin-bottom:16px}
+  .seg-tab th,.seg-tab td{padding:8px 8px;border-bottom:1px solid #f0ece6;text-align:center}.seg-tab th{font-size:11px;color:var(--suave);text-transform:uppercase}
+  .seg-tab td:first-child,.seg-tab th:first-child{text-align:left}
+  .seg-p{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+  .seg-p b{font-size:15px}.seg-p small{display:block;color:var(--suave);font-size:12.5px;margin-top:2px}
+  .seg-acc{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .seg-acc a{font-size:12.5px;font-weight:800;text-decoration:none;border-radius:8px;padding:6px 10px;background:#eef4fb;color:#2f6aa3}
+  .seg-acc a.wa{background:#e8f6ec;color:#1f7a3d}
+  .seg-acc input{flex:1;min-width:120px;font:inherit;font-size:13px;border:1px solid var(--linea);border-radius:8px;padding:6px 8px}
+  .ficha label{display:block;font-size:12px;font-weight:800;color:var(--suave);margin:10px 0 4px}
+  .ficha input,.ficha textarea,.ficha select{width:100%;font:inherit;border:1px solid var(--linea);border-radius:10px;padding:10px 11px;background:#fff}
+  .ficha .si{display:flex;gap:8px;align-items:center;font-weight:700;margin-top:12px}.ficha .si input{width:auto}
+  @media (min-width:900px){ .as-barra{bottom:16px;border-radius:14px;border:1px solid var(--linea)} #tAsis{max-width:620px;margin:0 auto} }
   /* Inicio más liviano: versículo compacto y devocionales en una línea */
   .vdd{padding:14px 16px 12px!important;border-radius:16px!important}
   .vdd:before{font-size:84px!important;top:-14px!important}
@@ -454,10 +493,11 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   <div id="tProgramar" class="oculto"></div>
   <div id="tFotos" class="oculto"></div>
   <div id="tActa" class="oculto"></div>
+  <div id="tAsis" class="oculto"></div>
   <div id="tHerr" class="oculto"></div>
   <div id="tLideres" class="oculto">
-    <h2>Panel de líderes</h2>
-    <p class="sub">Para coordinadores y equipos de ministerio. Entra con el correo registrado en tu ministerio.</p>
+    <h2>Ingresar</h2>
+    <p class="sub">Para los miembros de la iglesia y los equipos de ministerio. Entra con tu correo registrado en la iglesia y verás cuándo te toca servir.</p>
     <div class="caja-login">
       <div id="pasoCorreo">
         <label for="correo">TU CORREO</label>
@@ -494,7 +534,7 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   <button data-t="tPlan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span class="lbl-corta">Plan</span><span class="lbl-larga">Plan operativo</span></button>
   <button data-t="tPanel" class="soloLider oculto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.4.2 4 1.8 4.5 4.5"/></svg><span class="lbl-corta">Ministerio</span><span class="lbl-larga">Mi ministerio</span></button>
   <button data-t="tNovedades" class="soloLider oculto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Novedades<i class="punto oculto" id="puntoNov"></i></button>
-  <button data-t="tLideres" class="soloPublico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Líderes</button>
+  <button data-t="tLideres" class="soloPublico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Ingresar</button>
 </nav>
 
 <div class="cargando" id="cargando"><div class="rueda"></div></div>
@@ -516,7 +556,7 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   const norm=s=>String(s||'').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
   let token='publico', usuario=null, info={publico:true}, correoPendiente='', vistaMes=null;
-  const PESTANAS=['tHerr','tInicio','tCalendario','tPlan','tRec','tSubir','tPanel','tNovedades','tProgramar','tFotos','tActa','tLideres'];
+  const PESTANAS=['tAsis','tHerr','tInicio','tCalendario','tPlan','tRec','tSubir','tPanel','tNovedades','tProgramar','tFotos','tActa','tLideres'];
 
   const guardar=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
   const leer=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
@@ -605,7 +645,7 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>pestana(b.dataset.t));
   // ---------- estadísticas de uso (anónimas para quien no entra con correo)
   const NOM_SEC={tInicio:'Inicio',tCalendario:'Calendario',tPlan:'Plan',tPanel:'Mi ministerio',tNovedades:'Novedades',tRec:'Devocionales',
-    tProgramar:'Programar reunión',tActa:'Acta',tFotos:'Fotos',tHerr:'Herramientas',tLideres:'Ingreso'};
+    tProgramar:'Programar reunión',tActa:'Acta',tFotos:'Fotos',tHerr:'Herramientas',tLideres:'Ingresar',tAsis:'Asistencia'};
   const usoSec=new Set(); let usoFila=0;
   const usoDev=(()=>{ let d=leer('abDev'); if(!d){ d=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4); guardar('abDev',d) } return d })();
   function usoMarca(n){ if(n) usoSec.add(n) }
@@ -640,6 +680,8 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
     const lider=esLider();
     document.querySelectorAll('.soloLider').forEach(b=>b.classList.toggle('oculto',!lider));
     document.querySelectorAll('.soloPublico').forEach(b=>b.classList.toggle('oculto',lider));
+    // miembros que no están en ningún ministerio: sin «Mi ministerio» ni «Novedades»
+    if(lider&&usuario.soloMiembro) document.querySelectorAll('[data-t=tPanel],[data-t=tNovedades]').forEach(b=>b.classList.add('oculto'));
     const verGeneral=lider||(info.publico&&usuario);
     document.querySelectorAll('[data-t=tInicio],[data-t=tCalendario],[data-t=tPlan],[data-t=tRec]').forEach(b=>b.classList.toggle('oculto',!verGeneral));
     $('uCorreo').textContent=lider?(usuario.nombre||usuario.real||''):'';
@@ -723,7 +765,7 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   async function refrescar(){
     try{ navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}) }catch(e){}
     const id=PESTANAS.find(t=>!$(t).classList.contains('oculto'));
-    if(['tProgramar','tActa','tFotos','tSubir','tLideres','tHerr'].indexOf(id)>=0) return;   // formularios: no se borra lo escrito
+    if(['tProgramar','tActa','tFotos','tSubir','tLideres','tHerr','tAsis'].indexOf(id)>=0) return;   // formularios: no se borra lo escrito
     Object.keys(mesVisto).forEach(k=>delete mesVisto[k]); Object.keys(servMem).forEach(k=>delete servMem[k]);
     const fn={tInicio:verInicio,tCalendario:verCalendario,tPlan:verPlan,tPanel:verPanel,tNovedades:verNovedades,tRec:verRecursos}[id];
     if(!fn) return;
@@ -1087,6 +1129,11 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
     try{ const r=await fuente(); if(!revisar(r))return; if($('tPanel').classList.contains('oculto'))return;
       let html='<h2>Mi ministerio</h2><p class="sub">Tu equipo y sus reuniones. Lo que el coordinador programa o cambia le llega a todo el equipo.</p>'
         +`<div class="minombre"><span>Tu nombre en la app: <b>${esc(usuario.nombre||'sin nombre')}</b></span><button id="btnNombre">${usuario.nombre?'Cambiar':'Poner nombre'}</button></div>`
+        +(usuario.asis&&(usuario.asis.adultos||usuario.asis.ninos)?`<div class="asis-acc">
+          ${usuario.asis.adultos?'<button data-asis="adultos"><span>📋</span><b>Tomar asistencia</b><small>Servicio 7:00 o 10:30</small></button>':''}
+          ${usuario.asis.ninos?'<button data-asis="ninos"><span>🧒</span><b>Asistencia niños</b><small>Por salón</small></button>':''}
+          ${usuario.asis.seguimiento?'<button data-asis="seg"><span>📈</span><b>Seguimiento</b><small>Nuevos · no han vuelto</small></button>':''}
+          ${usuario.asis.adultos?'<button data-asis="ficha"><span>📝</span><b>Ficha de nuevo</b><small>Teléfono y datos</small></button>':''}</div>`:'')
         +(usuario.admin?`<button class="herr-acceso" id="btnHerr"><span>🛠</span><div><b>Herramientas de administrador</b><small>Publicidad, calendario del mes y planner en PDF</small></div><i>›</i></button>`:'');
       if(!r.ministerios.length) html+='<div class="vacio">No perteneces a ningún ministerio todavía.</div>';
       html+='<div class="mins">';
@@ -1130,6 +1177,7 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
       box.innerHTML=html;
       $('btnNombre').onclick=cambiarNombre;
       if($('btnHerr')) $('btnHerr').onclick=verHerr;
+      box.querySelectorAll('[data-asis]').forEach(b=>b.onclick=()=>{ const m=b.dataset.asis; m==='seg'?verSeguimiento():m==='ficha'?verFicha():verAsis(m) });
       const todas=[].concat(...r.ministerios.map(m=>m.reuniones.concat(m.pasadas||[])));
       box.querySelectorAll('[data-mat]').forEach(b=>b.onclick=()=>verSubir([r.ministerios[+b.dataset.mat].nombre],'tPanel'));
       activarAudios(box);
@@ -1509,6 +1557,129 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     }catch(e){ $('hRes').innerHTML=''; aviso('Error: '+e.message,true) }
   }
 
+
+  // ================================================================ 📋 asistencia
+  const ASIS_EST={'NUEVO':'🟡 Nuevo','CONSTANTE':'🟢 Constante','NO HA VUELTO':'🔴 No ha vuelto','OCASIONAL':'Ocasional','VISITA':'Visita','INACTIVO':'Inactivo'};
+  function domingoReciente(){ const d=new Date(); d.setDate(d.getDate()-d.getDay()); return clave(d) }
+  const fCorta=k=>{ if(!k)return ''; const d=deClave(k); return d.getDate()+' '+MES3[d.getMonth()] };
+  let AS=null;   // estado de la lista abierta
+  async function verAsis(tipo,opc){
+    opc=opc||{};
+    const box=$('tAsis'); pestana('tAsis'); window.scrollTo(0,0);
+    const fecha=opc.fecha||(AS&&AS.tipo===tipo?AS.fecha:domingoReciente());
+    const servicio=opc.servicio||(AS&&AS.tipo===tipo?AS.servicio:(new Date().getHours()<10?'7:00 AM':'10:30 AM'));
+    const salon=tipo==='ninos'?(opc.salon||(AS&&AS.salon)||''):'';
+    box.innerHTML=`<h2>${tipo==='ninos'?'Asistencia niños':'Tomar asistencia'}</h2><div class="vacio">Cargando la lista…</div>`;
+    try{ const r=await llamar('appAsistencia',token,{tipo,fecha,servicio,salon}); if(!revisar(r)){pestana('tPanel');return}
+      AS={tipo,fecha:r.fecha,servicio:r.servicio,salon,personas:r.personas,salones:r.salones,servicios:r.servicios,reg:r.reg,
+          ini:new Set(r.personas.filter(p=>p.m).map(p=>p.id)),marc:new Set(r.personas.filter(p=>p.m).map(p=>p.id)),nuevos:[],filtro:'frec',q:''};
+      if(tipo==='ninos'&&!AS.salon) AS.salon='';
+      pintarAsis();
+    }catch(e){ box.innerHTML+=`<div class="vacio">No se pudo cargar: ${esc(e.message)}</div>` }
+  }
+  function pintarAsis(){
+    const box=$('tAsis'), ni=AS.tipo==='ninos';
+    let h=`<h2>${ni?'🧒 Asistencia niños':'📋 Tomar asistencia'}</h2>
+      <div class="as-cab"><input type="date" id="asFecha" value="${AS.fecha}"></div>
+      <div class="chips" id="asServ">${AS.servicios.map(s=>`<button data-s="${s}" class="${s===AS.servicio?'on':''}">${s}</button>`).join('')}</div>`;
+    if(ni) h+=`<div class="chips" id="asSalon">${AS.salones.map(s=>`<button data-sa="${esc(s)}" class="${s===AS.salon?'on':''}">${esc(s)}</button>`).join('')}</div>`;
+    if(ni&&!AS.salon){ box.innerHTML=h+'<div class="vacio">Escoge tu salón.</div>'; enlazarAsisCab(); return }
+    h+=`<div class="as-info">${AS.reg&&AS.reg.quien?`Tomada por <b>${esc(AS.reg.quien)}</b>${AS.reg.cuando?' · '+esc(AS.reg.cuando):''}`:'Todavía nadie ha tomado esta lista.'}</div>
+      <input class="as-busca" id="asQ" placeholder="🔍 Buscar por nombre…" value="${esc(AS.q)}" autocomplete="off">`;
+    if(!ni) h+=`<div class="chips" id="asFil"><button data-f="frec" class="${AS.filtro==='frec'?'on':''}">Los que vienen</button><button data-f="todos" class="${AS.filtro==='todos'?'on':''}">Todos</button><button data-f="marc" class="${AS.filtro==='marc'?'on':''}">Marcados</button></div>`;
+    h+=`<div class="agint-form oculto" id="asNvBox" style="display:flex;gap:8px;margin-bottom:8px"><input id="asNvN" class="as-busca" style="margin:0" placeholder="${ni?'Nombre del niño o niña nuevo':'Nombre de la persona nueva'}" autocomplete="off"><button class="boton" id="asNvOk" style="width:auto;margin:0;padding:0 16px">Agregar</button></div>`;
+    h+='<div class="as-lista" id="asLista"></div>';
+    h+=`<div class="as-barra"><button class="boton sec" id="asNuevo">+ Nuevo</button>
+      ${ni?'':`<label>NIÑOS<input id="asNinos" type="number" inputmode="numeric" min="0" value="${AS.reg&&AS.reg.ninos!==''&&AS.reg?esc(String(AS.reg.ninos)):''}" placeholder="0"></label>`}
+      <button class="boton" id="asGuardar">Guardar (<span id="asCuenta">0</span>)</button></div>`;
+    box.innerHTML=h; enlazarAsisCab(); pintarLista();
+    $('asQ').oninput=()=>{ AS.q=$('asQ').value; pintarLista() };
+    if($('asFil')) $('asFil').querySelectorAll('button').forEach(b=>b.onclick=()=>{ AS.filtro=b.dataset.f; $('asFil').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); pintarLista() });
+    $('asNuevo').onclick=()=>{ $('asNvBox').classList.remove('oculto'); $('asNvN').focus() };
+    const agregarNv=()=>{ const n=$('asNvN').value.trim(); if(!n)return; AS.nuevos.push(n); $('asNvN').value=''; $('asNvBox').classList.add('oculto'); pintarLista(); aviso('Agregado: '+n) };
+    $('asNvOk').onclick=agregarNv; $('asNvN').onkeydown=e=>{ if(e.key==='Enter') agregarNv() };
+    $('asGuardar').onclick=guardarAsis;
+  }
+  function enlazarAsisCab(){
+    $('asFecha').onchange=()=>{ if($('asFecha').value) verAsis(AS.tipo,{fecha:$('asFecha').value,servicio:AS.servicio,salon:AS.salon}) };
+    $('asServ').querySelectorAll('button').forEach(b=>b.onclick=()=>verAsis(AS.tipo,{fecha:AS.fecha,servicio:b.dataset.s,salon:AS.salon}));
+    if($('asSalon')) $('asSalon').querySelectorAll('button').forEach(b=>b.onclick=()=>{ AS.salon=b.dataset.sa; verAsis('ninos',{fecha:AS.fecha,servicio:AS.servicio,salon:b.dataset.sa}) });
+  }
+  function pintarLista(){
+    const ni=AS.tipo==='ninos', q=norm(AS.q), hace=clave(new Date(Date.now()-63*864e5));
+    let ps=AS.personas.filter(p=>!ni||p.salon===AS.salon);
+    if(q) ps=ps.filter(p=>norm(p.n).includes(q));
+    else if(!ni&&AS.filtro==='frec') ps=ps.filter(p=>AS.marc.has(p.id)||p.ult>=hace);
+    if(AS.filtro==='marc'&&!ni) ps=ps.filter(p=>AS.marc.has(p.id));
+    ps.sort((a,b)=>a.n.localeCompare(b.n,'es'));
+    let h=AS.nuevos.map((n,i)=>`<button class="as-p on" data-nv="${i}"><i>✓</i><div><b>${esc(n)}<span class="nuevo">NUEVO</span></b><small>Toca para quitar</small></div></button>`).join('');
+    h+=ps.slice(0,400).map(p=>`<button class="as-p${AS.marc.has(p.id)?' on':''}" data-id="${esc(p.id)}"><i>${AS.marc.has(p.id)?'✓':''}</i><div><b>${esc(p.n)}</b>
+      <small>${p.ult?'Última vez: '+fCorta(p.ult):'Sin asistencias'}${p.estado==='NUEVO'?' · 🟡 nuevo':p.estado==='NO HA VUELTO'?' · 🔴 no había vuelto':''}</small></div></button>`).join('');
+    if(!ps.length&&!AS.nuevos.length) h+=`<div class="vacio" style="padding:16px">${q?'No está en la lista. Usa «+ Nuevo» para agregarlo.':'No hay personas en esta lista todavía. Usa «+ Nuevo».'}</div>`;
+    $('asLista').innerHTML=h;
+    $('asLista').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{ const id=b.dataset.id; AS.marc.has(id)?AS.marc.delete(id):AS.marc.add(id);
+      const on=AS.marc.has(id); b.classList.toggle('on',on); b.querySelector('i').textContent=on?'✓':''; contarAsis() });
+    $('asLista').querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>{ AS.nuevos.splice(+b.dataset.nv,1); pintarLista() });
+    contarAsis();
+  }
+  function contarAsis(){ const ni=AS.tipo==='ninos';
+    const n=AS.personas.filter(p=>AS.marc.has(p.id)&&(!ni||p.salon===AS.salon)).length+AS.nuevos.length; if($('asCuenta')) $('asCuenta').textContent=n }
+  async function guardarAsis(){
+    const poner=[...AS.marc].filter(id=>!AS.ini.has(id)), quitar=[...AS.ini].filter(id=>!AS.marc.has(id));
+    const ninos=$('asNinos')?$('asNinos').value:'';
+    cargando(1);
+    try{ const r=await llamar('appAsistenciaGuardar',token,{tipo:AS.tipo,fecha:AS.fecha,servicio:AS.servicio,salon:AS.salon,poner,quitar,nuevos:AS.nuevos,ninos});
+      if(!revisar(r))return; aviso(r.msg); verAsis(AS.tipo,{fecha:AS.fecha,servicio:AS.servicio,salon:AS.salon});
+    }catch(e){aviso('Error: '+e.message,true)} finally{cargando(0)}
+  }
+
+  async function verSeguimiento(){
+    const box=$('tAsis'); pestana('tAsis'); window.scrollTo(0,0);
+    box.innerHTML='<h2>📈 Seguimiento</h2><div class="vacio">Cargando…</div>';
+    try{ const r=await llamar('appSeguimiento',token); if(!revisar(r)){pestana('tPanel');return}
+      const c=r.conteo||{};
+      let h=`<h2>📈 Seguimiento</h2><p class="sub">Se calcula solo con la asistencia de los servicios. «No ha vuelto» = 3 semanas o más sin venir.</p>
+        <div class="seg-res"><div><b>${c['NO HA VUELTO']||0}</b><span>🔴 No han vuelto</span></div><div><b>${c['NUEVO']||0}</b><span>🟡 Nuevos</span></div><div><b>${c['CONSTANTE']||0}</b><span>🟢 Constantes</span></div></div>`;
+      if(r.totales.length){ h+=`<h3>Asistencia de los últimos domingos</h3><table class="seg-tab"><tr><th>Domingo</th><th>7:00</th><th>10:30</th><th>Niños</th><th>Total</th></tr>`+
+        r.totales.map(t=>{ const a=t.servicios['7:00 AM']||{}, b=t.servicios['10:30 AM']||{}, ni=(a.ninos||0)+(b.ninos||0);
+          const quien=[a.quien,b.quien].filter(Boolean).join(', ');
+          return `<tr title="${esc(quien)}"><td><b>${fCorta(t.domingo)}</b>${r.admin&&quien?`<br><small style="color:var(--suave)">${esc(quien)}</small>`:''}</td><td>${a.adultos||0}</td><td>${b.adultos||0}</td><td>${ni}</td><td><b>${(a.adultos||0)+(b.adultos||0)+ni}</b></td></tr>` }).join('')+'</table>'; }
+      h+=`<div class="chips" id="segTabs"><button data-t="noVuelto" class="on">🔴 No han vuelto (${r.noVuelto.length})</button><button data-t="nuevos">🟡 Nuevos (${r.nuevos.length})</button><button data-t="sinGrupo">🟢 Sin grupo de vida (${r.sinGrupo.length})</button></div>
+        <datalist id="dlGrupos">${r.grupos.map(g=>`<option value="${esc(g)}">`).join('')}</datalist><div id="segLista"></div>`;
+      box.innerHTML=h;
+      const pinta=t=>{ const ps=r[t];
+        $('segLista').innerHTML=ps.length?ps.map(p=>{ const tel=String(p.tel||'').replace(/\D/g,''), wa=tel.length===10?'57'+tel:tel;
+          return `<div class="seg-p"><b>${esc(p.n)}</b><small>${ASIS_EST[p.estado]||''} · última vez ${fCorta(p.ult)} · vino ${p.veces} de los últimos 12 domingos${p.prim?' · primera vez '+fCorta(p.prim):''}</small>
+            <div class="seg-acc">${tel?`<a href="tel:${esc(tel)}">📞 Llamar</a><a class="wa" target="_blank" href="https://wa.me/${esc(wa)}">WhatsApp</a>`:'<small style="margin:0">Sin teléfono</small>'}
+            <input list="dlGrupos" data-gv="${esc(p.id)}" value="${esc(p.grupo||'')}" placeholder="Grupo de vida…"></div></div>` }).join(''):'<div class="vacio">Nadie en esta lista. 🙌</div>';
+        $('segLista').querySelectorAll('[data-gv]').forEach(i=>i.onchange=async()=>{ cargando(1);
+          try{ const x=await llamar('appGrupoVida',token,{id:i.dataset.gv,grupo:i.value}); if(revisar(x)) aviso(x.msg) }catch(e){aviso('Error: '+e.message,true)} finally{cargando(0)} });
+      };
+      $('segTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ $('segTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); pinta(b.dataset.t) });
+      pinta('noVuelto');
+    }catch(e){ box.innerHTML+=`<div class="vacio">No se pudo cargar: ${esc(e.message)}</div>` }
+  }
+
+  function verFicha(){
+    const box=$('tAsis'); pestana('tAsis'); window.scrollTo(0,0);
+    box.innerHTML=`<h2>📝 Ficha de persona nueva</h2><p class="sub">Estos datos solo los ven Consolidación y el administrador. Si la persona no está en la lista de asistencia, se agrega.</p>
+      <div class="ficha">
+      <label>NOMBRE COMPLETO *</label><input id="fiN" autocomplete="off">
+      <label>TELÉFONO / WHATSAPP</label><input id="fiT" type="tel" inputmode="tel">
+      <label>BARRIO O DIRECCIÓN</label><input id="fiB">
+      <label>FECHA DE NACIMIENTO</label><input id="fiNac" type="date">
+      <label>¿CÓMO LLEGÓ A LA IGLESIA?</label><select id="fiC"><option value="">—</option><option>Invitado por alguien</option><option>Redes sociales</option><option>Pasaba por aquí</option><option>Evangelismo</option><option>Viene de otra iglesia</option><option>Otro</option></select>
+      <label>¿QUIÉN LO INVITÓ?</label><input id="fiI">
+      <label>IGLESIA ANTERIOR (SI TIENE)</label><input id="fiIg">
+      <label class="si"><input type="checkbox" id="fiG"> Quiere estar en un grupo de vida</label>
+      <label>PETICIÓN DE ORACIÓN</label><textarea id="fiP" rows="3"></textarea>
+      <button class="boton" id="fiOk" style="margin-top:14px">Guardar ficha</button><button class="boton sec" id="fiVolver">Volver</button></div>`;
+    $('fiVolver').onclick=()=>pestana('tPanel');
+    $('fiOk').onclick=async()=>{ const f={nombre:$('fiN').value,tel:$('fiT').value,barrio:$('fiB').value,nac:$('fiNac').value,como:$('fiC').value,invito:$('fiI').value,iglesia:$('fiIg').value,grupo:$('fiG').checked,peticion:$('fiP').value};
+      if(!f.nombre.trim()){aviso('Escribe el nombre',true);return} cargando(1);
+      try{ const r=await llamar('appFichaNuevo',token,f); if(!revisar(r))return; aviso(r.msg); verFicha() }catch(e){aviso('Error: '+e.message,true)} finally{cargando(0)} };
+  }
+
   // ---------- foto de perfil (voluntaria). Si no hay foto: círculo de color con las iniciales
   const AV_COLORES=['#e07b24','#7a8b2e','#2f6aa3','#a1281c','#7a5c99','#2e8b8b','#b5651d','#4a6b8a'];
   function iniciales(n){ n=String(n||'').replace(/[•@].*$/,'').trim(); const p=n.split(/\s+/).filter(x=>/\p{L}/u.test(x));
@@ -1601,10 +1772,11 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     cargando(1); let r; try{ r=await llamar('appRevisarCorreo',c) }catch(e){aviso('Error: '+e.message,true);return}finally{cargando(0)}
     if(!revisar(r))return;
     correoPendiente=c; guardar('abCorreo',c);
+    if(r.directo){ listo(r); aviso('¡Bienvenido!'); return }
     if(r.tieneClave){ $('clave').value=''; paso('pasoClave'); $('clave').focus() } else pedirCodigo(true);
   };
   $('correo').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnContinuar').click()});
-  function listo(r){ token=r.token; usuario=r.usuario; guardar('abToken',token); guardarJ('c_arranque_'+token,{ok:true,info:info,usuario:usuario,token:token}); aplicarUsuario(); pestana('tPanel'); revisarNovedades() }
+  function listo(r){ token=r.token; usuario=r.usuario; guardar('abToken',token); guardarJ('c_arranque_'+token,{ok:true,info:info,usuario:usuario,token:token}); aplicarUsuario(); if(usuario.soloMiembro) pestana('tInicio'); else { pestana('tPanel'); revisarNovedades() } }
   $('btnEntrar').onclick=async()=>{
     cargando(1); try{ const r=await llamar('appEntrar',correoPendiente,$('clave').value); if(!revisar(r))return; listo(r) }
     catch(e){aviso('Error: '+e.message,true)}finally{cargando(0)}
@@ -1650,7 +1822,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
       if(r.sesionVencida){ guardar('abToken',null); aviso('Tu sesión venció. Vuelve a entrar.',true) }
       guardarJ('c_arranque_'+r.token,r);
       aplicarArranque(r,!previo||r.token!==guardado);
-      if(esLider()) revisarNovedades();
+      if(esLider()&&!usuario.soloMiembro) revisarNovedades();
       setTimeout(()=>planEnFondo(true),2500);   // deja listo el plan del año: así el calendario cambia de mes al instante
       setTimeout(usoAbrir,1500); usoMarca('Inicio');
     }catch(e){ cargando(0); if(!previo){ aviso('No se pudo conectar. Revisa tu internet.',true); modoPublico() } }
