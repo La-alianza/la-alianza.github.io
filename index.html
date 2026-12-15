@@ -1823,7 +1823,11 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
   }
 
   // ---------- novedades
-  const ACC={'Subió fotos':['var(--naranja)','📷'],'Programó':['var(--oliva)','+'],'Cambió':['var(--azul)','✎'],'Reprogramó':['var(--azul)','↻'],'Canceló':['var(--rojo)','×'],'Equipo actualizado':['var(--amarillo)','★'],'Cerró acta':['#1e7a46','📝'],'Agregó integrante':['#1e7a46','＋'],'Quitó integrante':['#a1281c','－'],'Subió acta':['#1e7a46','📄']};
+  const ACC={'Subió fotos':['var(--naranja)','📷'],'Programó':['var(--oliva)','+'],'Cambió':['var(--azul)','✎'],'Reprogramó':['var(--azul)','↻'],'Canceló':['var(--rojo)','×'],'Equipo actualizado':['var(--amarillo)','★'],'Cerró acta':['#1e7a46','📝'],'Agregó integrante':['#1e7a46','＋'],'Quitó integrante':['#a1281c','－'],'Subió acta':['#1e7a46','📄'],
+    'Entró a la app':['#2563a8','🔑'],'Abrió la app':['#8a8a8a','👀'],'Cerró sesión':['#8a8a8a','🚪'],'Clave incorrecta':['#a1281c','⚠️'],
+    'Cambió su foto de perfil':['#7b3fa0','🖼️'],'Quitó su foto de perfil':['#7b3fa0','🖼️'],'Tomó asistencia':['#1e7a46','✅'],
+    'Hoja de vida':['#b8860b','📄'],'Grupo de vida':['#2f7d6b','🏠'],'Llenó ficha de nuevo':['#2563a8','📝']};
+  const ACT='Actividad de la app'; let filtroNov='todo', ultNov=null;
   function hace(iso){ const d=new Date(iso), s=(Date.now()-d)/1000;
     if(s<3600) return 'Hace '+Math.max(1,Math.round(s/60))+' min'; if(s<86400) return 'Hace '+Math.round(s/3600)+' h';
     if(s<7*86400){const n=Math.round(s/86400);return n<=1?'Ayer':'Hace '+n+' días'} return d.getDate()+' de '+MESES[d.getMonth()]; }
@@ -1832,19 +1836,30 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     box.innerHTML=cab+'<div class="vacio">Cargando…</div>';
     try{ const r=await llamar('appNovedades',token); if(!revisar(r))return;
       guardar('abVisto_'+usuario.email,new Date().toISOString()); $('puntoNov').classList.add('oculto');
-      let html=cab;
-      if(!r.novedades.length) html+='<div class="vacio">'+(usuario.admin?'Todavía no hay novedades.':'Aquí aparecerán las reuniones que tú o los coordinadores de tus ministerios programen, cambien o cancelen.')+'</div>';
-      r.novedades.forEach(n=>{ const a=ACC[n.accion]||['var(--gris)','•'];
-        const quien=n.yo?'Tú':(n.quien||'');
-        html+=`<div class="nov"><div class="ico" style="--c:${a[0]}">${a[1]}</div><div class="col"><div class="txt"><b>${esc(quien)}</b> ${esc(n.accion.toLowerCase())} · <b>${esc(n.ministerio)}</b><br>${esc(n.detalle)}</div>
+      ultNov=r; pintarNov(); return;
+    }catch(e){box.innerHTML='<div class="vacio">No se pudo cargar: '+esc(e.message)+'</div>'}
+  }
+  function pintarNov(){
+    const box=$('tNovedades'), r=ultNov; if(!r) return;
+    const cab='<h2>Novedades</h2><p class="sub">'+(usuario.admin?'Todo lo que los líderes han programado, cambiado o cancelado.':'Lo que tú y los coordinadores de tus ministerios han programado, cambiado o cancelado.')+'</p>';
+    const hayAct=r.novedades.some(n=>n.ministerio===ACT);
+    let html=hayAct?'<h2>Novedades</h2><p class="sub">Todo lo que pasa en la app: reuniones, quién entra, fotos, asistencias y fichas. La actividad de la app solo la ves tú.</p>':cab;
+    if(hayAct) html+=`<div class="chips" id="filNov">${[['todo','Todo'],['min','Ministerios'],['act','Actividad de la app']].map(([k,t])=>`<button data-f="${k}" class="${filtroNov===k?'on':''}">${t}</button>`).join('')}</div>`;
+    const lista=r.novedades.filter(n=>filtroNov==='todo'||(filtroNov==='act')===(n.ministerio===ACT));
+    {
+      if(!lista.length) html+='<div class="vacio">'+(usuario.admin?'Nada por aquí todavía.':'Aquí aparecerán las reuniones que tú o los coordinadores de tus ministerios programen, cambien o cancelen.')+'</div>';
+      lista.forEach(n=>{ const a=ACC[n.accion]||['var(--gris)','•'];
+        const quien=n.yo?'Tú':(n.quien||''), act=n.ministerio===ACT;
+        html+=`<div class="nov"><div class="ico" style="--c:${a[0]}">${a[1]}</div><div class="col"><div class="txt"><b>${esc(quien)}</b> ${esc(n.accion.toLowerCase())}${act?'':` · <b>${esc(n.ministerio)}</b>`}${n.detalle?'<br>'+esc(n.detalle):''}</div>
           <div class="cuando">${esc(hace(n.cuando))}</div></div></div>`; });
       box.innerHTML=html;
-    }catch(e){box.innerHTML='<div class="vacio">No se pudo cargar: '+esc(e.message)+'</div>'}
+      const fb=$('filNov'); if(fb) fb.onclick=e=>{const b=e.target.closest('button'); if(!b)return; filtroNov=b.dataset.f; pintarNov();};
+    }
   }
   async function revisarNovedades(){
     try{ const r=await llamar('appNovedades',token); if(!r||!r.ok)return;
       const visto=leer('abVisto_'+usuario.email)||'';
-      $('puntoNov').classList.toggle('oculto',!r.novedades.some(n=>new Date(n.cuando)>new Date(visto||0)&&!n.yo));
+      $('puntoNov').classList.toggle('oculto',!r.novedades.some(n=>new Date(n.cuando)>new Date(visto||0)&&!n.yo&&n.accion!=='Abrió la app'));
     }catch(e){}
   }
 
