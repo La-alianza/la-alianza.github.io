@@ -152,6 +152,8 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   .set-f .col{flex:1;min-width:0}.set-f b{display:block;font-size:14px;color:var(--gris)}.set-f span{font-size:12px;color:var(--suave)}
   .set-f button{flex:none;border:1px solid var(--linea);background:#fff;border-radius:8px;width:32px;height:32px;font-weight:900;color:var(--gris)}
   .set-f audio{width:100%;margin-top:6px;height:34px}
+  .set-f button.oir{display:block;width:auto;height:auto;margin-top:6px;padding:7px 12px;border:0;border-radius:999px;background:var(--naranja);color:#fff;font-size:13px;font-weight:800}
+  .set-f button.oir:disabled{opacity:.6}
   .set-lib{max-height:340px;overflow:auto;background:#fff;border:1px solid var(--linea);border-radius:14px;padding:0 12px}
   .rec-caja{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:2px 14px}
   .rec-fila{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #f1ece4}.rec-fila:last-child{border-bottom:0}
@@ -585,7 +587,7 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
 
   // Llama al servidor. Si no responde en 25 s se cancela, para que la pantalla nunca quede pegada esperando.
   function llamar(fn,...args){
-    const LIMITE=/^appCentral|^appSecActualizar/.test(fn)?(/^appSec/.test(fn)?330000:120000):/^appSecCrear/.test(fn)?120000:/^appAsistencia|^appSeguimiento|^appFichaNuevo|^appImprimirHV/.test(fn)?60000:25000;   // listas grandes: más paciencia con datos móviles
+    const LIMITE=/^appSecAudio/.test(fn)?90000:/^appCentral|^appSecActualizar/.test(fn)?(/^appSec/.test(fn)?330000:120000):/^appSecCrear/.test(fn)?120000:/^appAsistencia|^appSeguimiento|^appFichaNuevo|^appImprimirHV/.test(fn)?60000:25000;   // listas grandes: más paciencia con datos móviles
     if(window.google&&google.script&&google.script.run)
       return new Promise((ok,mal)=>{ const t=setTimeout(()=>mal(new Error('La conexión está lenta')),LIMITE);
         google.script.run.withSuccessHandler(r=>{clearTimeout(t);ok(r)}).withFailureHandler(e=>{clearTimeout(t);mal(e)})[fn](...args) });
@@ -1108,7 +1110,7 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
     box.querySelectorAll('audio').forEach(a=>a.addEventListener('play',()=>document.querySelectorAll('audio').forEach(o=>{ if(o!==a) o.pause() })));
   }
   // ---------- 🎛️ sets de REAPER (Alabanza)
-  let setSel=[], setVolver='tPanel', setDatos=null;
+  let setSel=[], setTon={}, setMus=[], setVolver='tPanel', setDatos=null; const setAudios={};
   async function verSets(volver){
     if(volver) setVolver=volver;
     PESTANAS.forEach(t=>$(t).classList.toggle('oculto',t!=='tSets')); window.scrollTo(0,0);
@@ -1117,21 +1119,31 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
     catch(e){ box.innerHTML='<h2>Sets de alabanza</h2><div class="vacio">No se pudo cargar: '+esc(e.message)+'</div><button class="boton sec" id="stVolver">Volver</button>'; $('stVolver').onclick=()=>mostrarTab(setVolver); }
   }
   function mostrarTab(t){ PESTANAS.forEach(x=>$(x).classList.toggle('oculto',x!==t)); window.scrollTo(0,0); }
+  const NOTAS=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+  function transp(t,st){ const m=String(t||'').match(/^([A-G])(#|b)?(m?)$/); if(!m||!st) return t||''; const b={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0); return NOTAS[((b+st)%12+12)%12]+m[3]; }
   function pintarSets(){
     const r=setDatos, box=$('tSets'), dlg=k=>{const d=deClave(k);const x=DIAS[d.getDay()];return x.charAt(0).toUpperCase()+x.slice(1)+' '+d.getDate()+' de '+MESES[d.getMonth()]};
     let h='<h2>Sets de alabanza</h2><p class="sub">'+(r.coord?'Escoge las canciones y la app arma el proyecto de REAPER con los buses de la X32. Los músicos programados escuchan la premezcla aquí.':'Escucha la premezcla de las canciones del domingo para estudiarlas.')+'</p>';
     if(!r.sets.length) h+='<div class="vacio">Todavía no hay sets armados para los próximos domingos.</div>';
-    r.sets.forEach(s=>{ h+=`<div class="set-c"><h4>${esc(dlg(s.domingo))}</h4><small>${esc(s.nombre)}${s.quien?' · armado por '+esc(s.quien):''}</small>`+
-      s.canciones.map((c,i)=>`<div class="set-f"><span class="n">${i+1}</span><div class="col"><b>${esc(c.titulo)}</b><span>${esc([c.tono,c.bpm?c.bpm+' BPM':''].filter(Boolean).join(' · '))}</span>
-        ${c.pre?reproductor({id:c.pre}):'<span><br>Sin premezcla todavía</span>'}</div></div>`).join('')+
+    const hoyS=clave(new Date()); let yaPas=false;
+    r.sets.slice().sort((a,b)=>{const pa=a.domingo<hoyS,pb=b.domingo<hoyS; return pa!==pb?(pa?1:-1):(pa?b.domingo.localeCompare(a.domingo):a.domingo.localeCompare(b.domingo))}).forEach(s=>{
+      if(s.domingo<hoyS&&!yaPas){ yaPas=true; h+='<h3>Sets anteriores</h3>'; }
+      h+=`<div class="set-c"${s.domingo<hoyS?' style="opacity:.85"':''}><h4>${esc(dlg(s.domingo))}</h4><small>${esc(s.nombre)}${s.quien?' · armado por '+esc(s.quien):''}</small>`+
+      s.canciones.map((c,i)=>`<div class="set-f"><span class="n">${i+1}</span><div class="col"><b>${esc(c.titulo)}</b><span>${esc([c.st?c.tonoOrig+' → '+c.tono:c.tono,c.bpm?c.bpm+' BPM':''].filter(Boolean).join(' · '))}${c.st&&c.pre?' · la premezcla está en el tono original':''}</span>
+        ${c.pre?(setAudios[c.pre]?`<audio controls src="${setAudios[c.pre]}"></audio>`:`<button class="oir" data-oir="${esc(c.pre)}">▶ Escuchar premezcla</button>`):'<span><br>Sin premezcla todavía</span>'}</div></div>`).join('')+
+      (s.musicos&&s.musicos.length?`<small style="display:block;margin-top:6px">🎸 Músicos: ${esc(s.musicos.join(', '))}</small>`:'')+
       (r.coord&&s.rpp?`<a class="boton-mini" style="display:block;text-align:center;text-decoration:none" target="_blank" href="https://drive.google.com/uc?export=download&id=${esc(s.rpp)}">⬇️ Descargar el .RPP</a>
-        <button class="boton sec" data-editar="${esc(s.domingo)}" style="margin-top:8px">Cambiar este set</button>`:'')+'</div>'; });
+        ${s.domingo>=hoyS?`<button class="boton sec" data-editar="${esc(s.domingo)}" style="margin-top:8px">Cambiar este set</button>`:''}
+        <button class="boton sec" data-borrar="${esc(s.domingo)}" style="margin-top:8px;color:#a1281c">🗑 Eliminar este set</button>`:'')+'</div>'; });
     if(r.coord){
       const doms=[]; const d=new Date(); d.setDate(d.getDate()+((7-d.getDay())%7)); for(let i=0;i<8;i++){doms.push(clave(d)); d.setDate(d.getDate()+7);}
       const por={}; (r.libreria||[]).forEach(c=>por[c.id]=c);
       h+=`<h3>Armar un set</h3><label>DOMINGO</label><select id="stDom">${doms.map(k=>`<option value="${k}">${esc(dlg(k))}</option>`).join('')}</select>
         <label>NOMBRE (OPCIONAL)</label><input id="stNom" placeholder="Ej: Santa cena">
-        <label>CANCIONES DEL SET (EN ORDEN)</label><div class="set-c" id="stSel">${setSel.length?setSel.map((id,i)=>{const c=por[id]||{titulo:'(ya no está)'};return `<div class="set-f"><span class="n">${i+1}</span><div class="col"><b>${esc(c.titulo)}</b><span>${esc([c.tono,c.bpm?c.bpm+' BPM':''].filter(Boolean).join(' · '))}</span></div>
+        <label>MÚSICOS DE ESTE SET</label><div class="chips" id="stMus">${(r.equipo||[]).map(p=>`<button data-mus="${esc(p.id)}" class="${setMus.includes(p.id)?'on':''}">${esc(p.nombre)}</button>`).join('')||'<small>No encontré integrantes de Alabanza.</small>'}</div>
+        <small style="display:block;margin:-4px 0 8px;color:var(--suave)">Ellos podrán escuchar las premezclas desde su app.</small>
+        <label>CANCIONES DEL SET (EN ORDEN)</label><div class="set-c" id="stSel">${setSel.length?setSel.map((id,i)=>{const c=por[id]||{titulo:'(ya no está)'};return `<div class="set-f"><span class="n">${i+1}</span><div class="col"><b>${esc(c.titulo)}</b><span>${esc(c.bpm?c.bpm+' BPM':'')}</span>
+            <select data-ton="${esc(id)}" style="margin-top:4px;padding:4px 8px;font-size:13px;width:auto">${[-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6].map(st=>`<option value="${st}"${(setTon[id]||0)===st?' selected':''}>${c.tono?esc(transp(c.tono,st))+' · ':''}${st===0?'tono original':(st>0?'+':'')+st+' semitono'+(Math.abs(st)>1?'s':'')}</option>`).join('')}</select></div>
           <button data-sub="${i}">↑</button><button data-baj="${i}">↓</button><button data-qui="${i}">✕</button></div>`}).join(''):'<small>Toca + en la librería para agregar canciones.</small>'}</div>
         <button class="boton" id="stCrear"${setSel.length?'':' disabled'}>🎛️ Crear el proyecto de REAPER</button>
         <label>LIBRERÍA (${(r.libreria||[]).length} canciones)</label><input id="stBus" placeholder="Buscar canción, tono o BPM…">
@@ -1141,7 +1153,18 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
     h+='<button class="boton sec" id="stVolver">Volver</button>';
     box.innerHTML=h;
     $('stVolver').onclick=()=>mostrarTab(setVolver);
+    box.querySelectorAll('[data-borrar]').forEach(b=>b.onclick=async()=>{
+      if(!b.dataset.ok){ b.dataset.ok='1'; b.textContent='¿Seguro? Toca otra vez para eliminar'; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.ok; b.textContent='🗑 Eliminar este set'; } },4000); return; }
+      cargando(1); try{ const x=await llamar('appSecEliminar',token,b.dataset.borrar); if(!revisar(x))return; aviso(x.msg); await verSets(); }catch(e){aviso(e.message,1)} finally{cargando(0)} });
+    box.querySelectorAll('[data-oir]').forEach(b=>b.onclick=async()=>{ const id=b.dataset.oir;
+      try{ if(!setAudios[id]){ b.disabled=true; b.textContent='Cargando audio…';
+          const x=await llamar('appSecAudio',token,id); if(!revisar(x)){ b.disabled=false; b.textContent='▶ Escuchar premezcla'; return }
+          const bin=atob(x.b64), a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i);
+          setAudios[id]=URL.createObjectURL(new Blob([a],{type:x.mime})); }
+        const au=document.createElement('audio'); au.controls=true; au.src=setAudios[id]; au.style.width='100%'; b.replaceWith(au); au.play().catch(()=>{});
+      }catch(e){ b.disabled=false; b.textContent='▶ Escuchar premezcla'; aviso(e.message,1) } });
     if(!r.coord) return;
+    box.querySelectorAll('[data-mus]').forEach(b=>b.onclick=()=>{ const id=b.dataset.mus, i=setMus.indexOf(id); if(i>=0) setMus.splice(i,1); else setMus.push(id); b.classList.toggle('on',i<0); });
     const lib=()=>{ const q=norm(($('stBus')||{}).value||''); const L=(r.libreria||[]).filter(c=>!q||norm(c.titulo+' '+c.tono+' '+c.bpm).includes(q)).slice(0,80);
       $('stLib').innerHTML=L.map(c=>`<div class="set-f"><div class="col"><b>${esc(c.titulo)}</b><span>${esc([c.tono,c.bpm?c.bpm+' BPM':''].filter(Boolean).join(' · '))}${c.pre?' · 🎧':''}</span></div><button data-add="${esc(c.id)}"${setSel.includes(c.id)?' disabled':''}>+</button></div>`).join('')||'<div class="vacio">Nada con ese nombre.</div>';
       $('stLib').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ setSel.push(b.dataset.add); const y=window.scrollY, dom=$('stDom').value, nom=$('stNom').value, qq=$('stBus').value; pintarSets(); $('stDom').value=dom; $('stNom').value=nom; $('stBus').value=qq; lib(); window.scrollTo(0,y); }); };
@@ -1150,10 +1173,11 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
     box.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{const i=+b.dataset.sub; if(i>0){[setSel[i-1],setSel[i]]=[setSel[i],setSel[i-1]]; re();}});
     box.querySelectorAll('[data-baj]').forEach(b=>b.onclick=()=>{const i=+b.dataset.baj; if(i<setSel.length-1){[setSel[i+1],setSel[i]]=[setSel[i],setSel[i+1]]; re();}});
     box.querySelectorAll('[data-qui]').forEach(b=>b.onclick=()=>{setSel.splice(+b.dataset.qui,1); re();});
-    box.querySelectorAll('[data-editar]').forEach(b=>b.onclick=()=>{ const s=r.sets.find(x=>x.domingo===b.dataset.editar); setSel=s.canciones.map(c=>c.id); pintarSets(); $('stDom').value=s.domingo; $('stNom').value=s.nombre; $('stSel').scrollIntoView({behavior:'smooth'}); });
+    box.querySelectorAll('[data-ton]').forEach(s=>s.onchange=()=>{ setTon[s.dataset.ton]=+s.value; });
+    box.querySelectorAll('[data-editar]').forEach(b=>b.onclick=()=>{ const s=r.sets.find(x=>x.domingo===b.dataset.editar); setSel=s.canciones.map(c=>c.id); setTon={}; s.canciones.forEach(c=>{ if(c.st) setTon[c.id]=c.st; }); setMus=(s.musicosId||[]).slice(); pintarSets(); $('stDom').value=s.domingo; $('stNom').value=s.nombre; $('stSel').scrollIntoView({behavior:'smooth'}); });
     $('stAct').onclick=async()=>{ cargando(1); try{ const x=await llamar('appSecActualizar',token); if(!revisar(x))return; aviso(x.msg); await verSets(); }catch(e){aviso(e.message,1)} finally{cargando(0)} };
-    $('stCrear').onclick=async()=>{ cargando(1); try{ const x=await llamar('appSecCrear',token,{domingo:$('stDom').value,nombre:$('stNom').value,ids:setSel}); if(!revisar(x))return;
-        aviso(x.msg); setSel=[]; await verSets(); }catch(e){aviso(e.message,1)} finally{cargando(0)} };
+    $('stCrear').onclick=async()=>{ cargando(1); try{ const x=await llamar('appSecCrear',token,{domingo:$('stDom').value,nombre:$('stNom').value,ids:setSel,tonos:setSel.map(id=>setTon[id]||0),musicos:setMus}); if(!revisar(x))return;
+        aviso(x.msg); setSel=[]; setTon={}; setMus=[]; await verSets(); }catch(e){aviso(e.message,1)} finally{cargando(0)} };
   }
   function verSubir(destinos,volver){
     PESTANAS.forEach(t=>$(t).classList.toggle('oculto',t!=='tSubir')); window.scrollTo(0,0);
@@ -1235,7 +1259,7 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
         };
         m.reuniones.forEach(ev=>pintaReu(ev,false));
         if((m.pasadas||[]).length){ html+='<h3>Reuniones anteriores</h3>'; m.pasadas.forEach(ev=>pintaReu(ev,true)); }
-        if((coord||usuario.admin)&&/ALABANZA/i.test(m.nombre)) html+=`<button class="boton-mini" data-sets="1" style="background:#2f5d8a">🎛️ ARMAR SET DE REAPER</button>`;
+        if(/ALABANZA/i.test(m.nombre)) html+=(coord||usuario.admin)?`<button class="boton-mini" data-sets="1" style="background:#2f5d8a">🎛️ ARMAR SET DE REAPER</button>`:`<button class="boton-mini" data-sets="1" style="background:#2f5d8a">🎧 SETS Y PREMEZCLAS</button>`;
         (m.enlaces||[]).forEach(x=>{ html+=`<a class="boton-mini" style="display:block;text-align:center;text-decoration:none;margin:10px 0" target="_blank" rel="noopener" href="${esc(x.url)}">🎚️ ${esc(x.titulo)}</a>`; });
         if(m.material){ html+='<h3>📚 Material</h3>';
           html+=m.material.length?'<div class="rec-caja">'+m.material.map(filaArchivo).join('')+'</div>':'<div class="t-det">Todavía no hay material.</div>';
