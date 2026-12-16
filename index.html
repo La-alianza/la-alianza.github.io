@@ -152,6 +152,8 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   .set-f .col{flex:1;min-width:0}.set-f b{display:block;font-size:14px;color:var(--gris)}.set-f span{font-size:12px;color:var(--suave)}
   .set-f button{flex:none;border:1px solid var(--linea);background:#fff;border-radius:8px;width:32px;height:32px;font-weight:900;color:var(--gris)}
   .set-f audio{width:100%;margin-top:6px;height:34px}
+  .set-f .chips button{width:auto;height:auto;padding:6px 11px;font-size:12px;font-weight:700;border-radius:999px}
+  .set-f .chips button.on{background:var(--naranja);color:#fff;border-color:var(--naranja)}
   .set-f button.oir{display:block;width:auto;height:auto;margin-top:6px;padding:7px 12px;border:0;border-radius:999px;background:var(--naranja);color:#fff;font-size:13px;font-weight:800}
   .set-f button.oir:disabled{opacity:.6}
   .set-lib{max-height:340px;overflow:auto;background:#fff;border:1px solid var(--linea);border-radius:14px;padding:0 12px}
@@ -1910,7 +1912,7 @@ return { PitchShifter: PitchShifter };
     box.querySelectorAll('audio').forEach(a=>a.addEventListener('play',()=>document.querySelectorAll('audio').forEach(o=>{ if(o!==a) o.pause() })));
   }
   // ---------- 🎛️ sets de REAPER (Alabanza)
-  let setSel=[], setTon={}, setMus=[], setVolver='tPanel', setDatos=null; const setAudios={};
+  let setSel=[], setTon={}, setOff={}, setVivo={}, setAbierto={}, setMus=[], vivoN=0, setVolver='tPanel', setDatos=null; const setAudios={};
   async function verSets(volver){
     if(volver) setVolver=volver;
     PESTANAS.forEach(t=>$(t).classList.toggle('oculto',t!=='tSets')); window.scrollTo(0,0);
@@ -1958,7 +1960,7 @@ return { PitchShifter: PitchShifter };
     r.sets.slice().sort((a,b)=>{const pa=a.domingo<hoyS,pb=b.domingo<hoyS; return pa!==pb?(pa?1:-1):(pa?b.domingo.localeCompare(a.domingo):a.domingo.localeCompare(b.domingo))}).forEach(s=>{
       if(s.domingo<hoyS&&!yaPas){ yaPas=true; h+='<h3>Sets anteriores</h3>'; }
       h+=`<div class="set-c"${s.domingo<hoyS?' style="opacity:.85"':''}><h4>${esc(dlg(s.domingo))}</h4><small>${esc(s.nombre)}${s.quien?' · armado por '+esc(s.quien):''}</small>`+
-      s.canciones.map((c,i)=>`<div class="set-f"><span class="n">${i+1}</span><div class="col"><b>${esc(c.titulo)}</b><span>${esc([c.st?c.tonoOrig+' → '+c.tono:c.tono,c.bpm?c.bpm+' BPM':''].filter(Boolean).join(' · '))}${c.st&&c.pre?' · la premezcla está en el tono original':''}</span>
+      s.canciones.map((c,i)=>c.vivo?`<div class="set-f"><span class="n">${i+1}</span><div class="col"><b>🎚 ${esc(c.titulo)}</b><span>Click y pad · ${esc(c.tono)} · ${esc(c.bpm)} BPM · ${esc(c.min)} min</span></div></div>`:`<div class="set-f"><span class="n">${i+1}</span><div class="col"><b>${esc(c.titulo)}</b><span>${esc([c.st?c.tonoOrig+' → '+c.tono:c.tono,c.bpm?c.bpm+' BPM':''].filter(Boolean).join(' · '))}${c.st&&c.pre?' · la premezcla está en el tono original':''}${c.off&&c.off.length?'<br>🔇 En mute: '+esc(c.off.join(', ')):''}</span>
         ${c.pre?(setAudios[c.pre]?`<audio controls src="${setAudios[c.pre]}"></audio>`:`<button class="oir" data-oir="${esc(c.pre)}">▶ Escuchar premezcla${c.st?' (tono original)':''}</button>`)+(c.st?`<div data-trc><button class="oir" data-tr="${esc(c.pre)}" data-st="${c.st}" style="background:#2f5d8a">🎚 Escuchar en ${esc(c.tono)} (${c.st>0?'+':''}${c.st})</button></div>`:''):'<span><br>Sin premezcla todavía</span>'}</div></div>`).join('')+
       (s.musicos&&s.musicos.length?`<small style="display:block;margin-top:6px">🎸 Músicos: ${esc(s.musicos.join(', '))}</small>`:'')+
       (r.coord&&s.rpp?`<a class="boton-mini" style="display:block;text-align:center;text-decoration:none" target="_blank" href="https://drive.google.com/uc?export=download&id=${esc(s.rpp)}">⬇️ Descargar el .RPP</a>
@@ -1971,9 +1973,18 @@ return { PitchShifter: PitchShifter };
         <label>NOMBRE (OPCIONAL)</label><input id="stNom" placeholder="Ej: Santa cena">
         <label>MÚSICOS DE ESTE SET</label><div class="chips" id="stMus">${(r.equipo||[]).map(p=>`<button data-mus="${esc(p.id)}" class="${setMus.includes(p.id)?'on':''}">${esc(p.nombre)}</button>`).join('')||'<small>No encontré integrantes de Alabanza.</small>'}</div>
         <small style="display:block;margin:-4px 0 8px;color:var(--suave)">Ellos podrán escuchar las premezclas desde su app.</small>
-        <label>CANCIONES DEL SET (EN ORDEN)</label><div class="set-c" id="stSel">${setSel.length?setSel.map((id,i)=>{const c=por[id]||{titulo:'(ya no está)'};return `<div class="set-f"><span class="n">${i+1}</span><div class="col"><b>${esc(c.titulo)}</b><span>${esc(c.bpm?c.bpm+' BPM':'')}</span>
-            <select data-ton="${esc(id)}" style="margin-top:4px;padding:4px 8px;font-size:13px;width:auto">${[-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6].map(st=>`<option value="${st}"${(setTon[id]||0)===st?' selected':''}>${c.tono?esc(transp(c.tono,st))+' · ':''}${st===0?'tono original':(st>0?'+':'')+st+' semitono'+(Math.abs(st)>1?'s':'')}</option>`).join('')}</select></div>
-          <button data-sub="${i}">↑</button><button data-baj="${i}">↓</button><button data-qui="${i}">✕</button></div>`}).join(''):'<small>Toca + en la librería para agregar canciones.</small>'}</div>
+        <label>CANCIONES DEL SET (EN ORDEN)</label><div class="set-c" id="stSel">${setSel.length?setSel.map((id,i)=>{
+          const flechas=`<button data-sub="${i}">↑</button><button data-baj="${i}">↓</button><button data-qui="${i}">✕</button>`;
+          if(id.startsWith('vivo:')){ const v=setVivo[id]; return `<div class="set-f" style="align-items:flex-start"><span class="n">${i+1}</span><div class="col"><b>🎚 Click y pad</b>
+            <input data-vn="${id}" value="${esc(v.nombre)}" placeholder="Nombre de la canción (opcional)" style="margin:4px 0;padding:6px 8px;font-size:13px">
+            <div style="display:flex;gap:6px;flex-wrap:wrap"><select data-vb="${id}" style="width:auto;padding:4px 8px;font-size:13px">${Array.from({length:181},(_,k)=>k+40).map(b=>`<option value="${b}"${v.bpm===b?' selected':''}>${b} BPM</option>`).join('')}</select>
+            <select data-vt="${id}" style="width:auto;padding:4px 8px;font-size:13px">${NOTAS.map(t=>`<option value="${t}"${v.tono===t?' selected':''}>Pad ${t}</option>`).join('')}</select>
+            <select data-vm="${id}" style="width:auto;padding:4px 8px;font-size:13px">${[2,3,4,5,6,7,8,10,12,15].map(m=>`<option value="${m}"${v.min===m?' selected':''}>${m} min</option>`).join('')}</select></div></div>${flechas}</div>`; }
+          const c=por[id]||{titulo:'(ya no está)',pistas:[]}, off=setOff[id]||[], ps=c.pistas||[];
+          return `<div class="set-f" style="align-items:flex-start"><span class="n">${i+1}</span><div class="col"><b>${esc(c.titulo)}</b><span>${esc(c.bpm?c.bpm+' BPM':'')}</span>
+            <select data-ton="${esc(id)}" style="margin-top:4px;padding:4px 8px;font-size:13px;width:auto">${[-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6].map(st=>`<option value="${st}"${(setTon[id]||0)===st?' selected':''}>${c.tono?esc(transp(c.tono,st))+' · ':''}${st===0?'tono original':(st>0?'+':'')+st+' semitono'+(Math.abs(st)>1?'s':'')}</option>`).join('')}</select>
+            ${ps.length?`<button class="oir" data-pis="${esc(id)}" style="background:#6b6257">🎛 Pistas (${ps.length-off.length}/${ps.length} sonando)</button>
+            ${setAbierto[id]?`<div class="chips" style="margin-top:6px">${ps.map(p=>`<button data-pt="${esc(id)}" data-pn="${esc(p)}" class="${off.includes(p)?'':'on'}">${esc(p)}</button>`).join('')}</div><small style="color:var(--suave)">Las que apagues quedan en mute en el proyecto (no se borran). Click y guía siempre suenan.</small>`:''}`:''}</div>${flechas}</div>`}).join(''):'<small>Toca + en la librería para agregar canciones.</small>'}</div>
         <button class="boton" id="stCrear"${setSel.length?'':' disabled'}>🎛️ Crear el proyecto de REAPER</button>
         <label>LIBRERÍA (${(r.libreria||[]).length} canciones)</label><input id="stBus" placeholder="Buscar canción, tono o BPM…">
         <div class="set-lib" id="stLib"></div>
@@ -1996,7 +2007,8 @@ return { PitchShifter: PitchShifter };
     if(!r.coord) return;
     box.querySelectorAll('[data-mus]').forEach(b=>b.onclick=()=>{ const id=b.dataset.mus, i=setMus.indexOf(id); if(i>=0) setMus.splice(i,1); else setMus.push(id); b.classList.toggle('on',i<0); });
     const lib=()=>{ const q=norm(($('stBus')||{}).value||''); const L=(r.libreria||[]).filter(c=>!q||norm(c.titulo+' '+c.tono+' '+c.bpm).includes(q)).slice(0,80);
-      $('stLib').innerHTML=L.map(c=>`<div class="set-f"><div class="col"><b>${esc(c.titulo)}</b><span>${esc([c.tono,c.bpm?c.bpm+' BPM':''].filter(Boolean).join(' · '))}${c.pre?' · 🎧':''}</span></div><button data-add="${esc(c.id)}"${setSel.includes(c.id)?' disabled':''}>+</button></div>`).join('')||'<div class="vacio">Nada con ese nombre.</div>';
+      $('stLib').innerHTML=`<div class="set-f"><div class="col"><b>🎚 CLICK Y PAD</b><span>Canción en vivo sin secuencia: escoges el tempo y la nota del pad</span></div><button data-vivo="1">+</button></div>`+L.map(c=>`<div class="set-f"><div class="col"><b>${esc(c.titulo)}</b><span>${esc([c.tono,c.bpm?c.bpm+' BPM':''].filter(Boolean).join(' · '))}${c.pre?' · 🎧':''}</span></div><button data-add="${esc(c.id)}"${setSel.includes(c.id)?' disabled':''}>+</button></div>`).join('')||'<div class="vacio">Nada con ese nombre.</div>';
+      $('stLib').querySelectorAll('[data-vivo]').forEach(b=>b.onclick=()=>{ const k='vivo:'+(++vivoN)+Date.now(); setVivo[k]={nombre:'',bpm:72,tono:'D',min:5}; setSel.push(k); const y=window.scrollY, dom=$('stDom').value, nom=$('stNom').value, qq=$('stBus').value; pintarSets(); $('stDom').value=dom; $('stNom').value=nom; $('stBus').value=qq; lib(); window.scrollTo(0,y); });
       $('stLib').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ setSel.push(b.dataset.add); const y=window.scrollY, dom=$('stDom').value, nom=$('stNom').value, qq=$('stBus').value; pintarSets(); $('stDom').value=dom; $('stNom').value=nom; $('stBus').value=qq; lib(); window.scrollTo(0,y); }); };
     lib(); $('stBus').oninput=lib;
     const re=()=>{ const y=window.scrollY, dom=$('stDom').value, nom=$('stNom').value; pintarSets(); $('stDom').value=dom; $('stNom').value=nom; window.scrollTo(0,y); };
@@ -2004,10 +2016,18 @@ return { PitchShifter: PitchShifter };
     box.querySelectorAll('[data-baj]').forEach(b=>b.onclick=()=>{const i=+b.dataset.baj; if(i<setSel.length-1){[setSel[i+1],setSel[i]]=[setSel[i],setSel[i+1]]; re();}});
     box.querySelectorAll('[data-qui]').forEach(b=>b.onclick=()=>{setSel.splice(+b.dataset.qui,1); re();});
     box.querySelectorAll('[data-ton]').forEach(s=>s.onchange=()=>{ setTon[s.dataset.ton]=+s.value; });
-    box.querySelectorAll('[data-editar]').forEach(b=>b.onclick=()=>{ const s=r.sets.find(x=>x.domingo===b.dataset.editar); setSel=s.canciones.map(c=>c.id); setTon={}; s.canciones.forEach(c=>{ if(c.st) setTon[c.id]=c.st; }); setMus=(s.musicosId||[]).slice(); pintarSets(); $('stDom').value=s.domingo; $('stNom').value=s.nombre; $('stSel').scrollIntoView({behavior:'smooth'}); });
+    box.querySelectorAll('[data-vn]').forEach(s=>s.oninput=()=>{ setVivo[s.dataset.vn].nombre=s.value; });
+    box.querySelectorAll('[data-vb]').forEach(s=>s.onchange=()=>{ setVivo[s.dataset.vb].bpm=+s.value; });
+    box.querySelectorAll('[data-vt]').forEach(s=>s.onchange=()=>{ setVivo[s.dataset.vt].tono=s.value; });
+    box.querySelectorAll('[data-vm]').forEach(s=>s.onchange=()=>{ setVivo[s.dataset.vm].min=+s.value; });
+    box.querySelectorAll('[data-pis]').forEach(b=>b.onclick=()=>{ setAbierto[b.dataset.pis]=!setAbierto[b.dataset.pis]; re(); });
+    box.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{ const id=b.dataset.pt, n=b.dataset.pn, o=setOff[id]=setOff[id]||[], i=o.indexOf(n); if(i>=0) o.splice(i,1); else o.push(n); re(); });
+    box.querySelectorAll('[data-editar]').forEach(b=>b.onclick=()=>{ const s=r.sets.find(x=>x.domingo===b.dataset.editar); setTon={}; setOff={}; setVivo={}; setAbierto={};
+      setSel=s.canciones.map(c=>{ if(c.vivo){ const k='vivo:'+(++vivoN)+Date.now(); setVivo[k]={nombre:c.titulo==='En vivo'?'':c.titulo,bpm:+c.bpm||72,tono:c.tono||'D',min:+c.min||5}; return k; } if(c.st) setTon[c.id]=c.st; if(c.off&&c.off.length) setOff[c.id]=c.off.slice(); return c.id; }); setMus=(s.musicosId||[]).slice(); pintarSets(); $('stDom').value=s.domingo; $('stNom').value=s.nombre; $('stSel').scrollIntoView({behavior:'smooth'}); });
     $('stAct').onclick=async()=>{ cargando(1); try{ const x=await llamar('appSecActualizar',token); if(!revisar(x))return; aviso(x.msg); await verSets(); }catch(e){aviso(e.message,1)} finally{cargando(0)} };
-    $('stCrear').onclick=async()=>{ cargando(1); try{ const x=await llamar('appSecCrear',token,{domingo:$('stDom').value,nombre:$('stNom').value,ids:setSel,tonos:setSel.map(id=>setTon[id]||0),musicos:setMus}); if(!revisar(x))return;
-        aviso(x.msg); setSel=[]; setTon={}; setMus=[]; await verSets(); }catch(e){aviso(e.message,1)} finally{cargando(0)} };
+    $('stCrear').onclick=async()=>{ cargando(1); try{ const x=await llamar('appSecCrear',token,{domingo:$('stDom').value,nombre:$('stNom').value,musicos:setMus,
+          items:setSel.map(id=>id.startsWith('vivo:')?Object.assign({vivo:1},setVivo[id]):{id,st:setTon[id]||0,off:setOff[id]||[]})}); if(!revisar(x))return;
+        aviso(x.msg); setSel=[]; setTon={}; setOff={}; setVivo={}; setAbierto={}; setMus=[]; await verSets(); }catch(e){aviso(e.message,1)} finally{cargando(0)} };
   }
   function verSubir(destinos,volver){
     PESTANAS.forEach(t=>$(t).classList.toggle('oculto',t!=='tSubir')); window.scrollTo(0,0);
