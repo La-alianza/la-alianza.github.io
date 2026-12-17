@@ -1523,7 +1523,8 @@ return { PitchShifter: PitchShifter };
     try{ if(window.API_URL&&navigator.sendBeacon){ navigator.sendBeacon(window.API_URL,new Blob([JSON.stringify({fn:'appUso',args:[token,d]})],{type:'text/plain;charset=utf-8'})); return } }catch(e){}
     llamar('appUso',token,d).catch(()=>{});
   }
-  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') usoEnviar() });
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') usoEnviar(); else if(esLider()&&!usuario.soloMiembro) revisarNovedades(); });
+  setInterval(()=>{ if(document.visibilityState==='visible'&&esLider()&&!usuario.soloMiembro) revisarNovedades(); },120000);   // 🔴 el número se actualiza solo
   window.addEventListener('pagehide',usoEnviar);
 
   function pestana(id){
@@ -2885,7 +2886,10 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
         const quien=n.yo?'Tú':(n.quien||''), act=n.ministerio===ACT;
         html+=`<div class="nov"><div class="ico" style="--c:${a[0]}">${a[1]}</div><div class="col"><div class="txt"><b>${esc(quien)}</b> ${esc(n.accion.toLowerCase())}${act?'':` · <b>${esc(n.ministerio)}</b>`}${n.detalle?'<br>'+esc(n.detalle):''}</div>
           <div class="cuando">${esc(hace(n.cuando))}</div></div></div>`; });
+      if('setAppBadge' in navigator&&window.Notification&&Notification.permission==='default')
+        html=html.replace('</p>','</p><button class="boton sec" id="novIcono" style="margin:0 0 10px">🔴 Ver el número de novedades en el ícono de la app</button>');
       box.innerHTML=html;
+      if($('novIcono')) $('novIcono').onclick=async()=>{ try{ const p=await Notification.requestPermission(); aviso(p==='granted'?'Listo: verás el número en el ícono de la app.':'Sin permiso no se puede mostrar el número en el ícono.',p!=='granted'); }catch(e){} pintarNov(); };
       box.querySelectorAll('[data-resp]').forEach(b=>b.onclick=()=>{ const c=b.closest('.col').querySelector('.nov-resp'); c.classList.toggle('oculto'); if(!c.classList.contains('oculto')) c.querySelector('input').focus(); });
       box.querySelectorAll('.nov-resp').forEach(c=>{ const inp=c.querySelector('input'), bt=c.querySelector('button');
         const env=async()=>{ const t=inp.value.trim(); if(!t) return; bt.disabled=true;
@@ -2899,7 +2903,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     const Q='<b>'+esc(n.quien)+'</b>', P='<b>'+esc(n.para)+'</b>', T=n.texto?' «'+esc(n.texto)+'»':'';
     let txt;
     if(n.esPara) txt=n.foto==='like'?'A '+Q+' le gustó tu foto':n.foto==='resp'?Q+' te respondió:'+T:Q+' comentó tu foto:'+T;
-    else if(n.yo) txt=n.foto==='like'?'Te gustó la foto de '+P:n.foto==='resp'?'Le respondiste a '+P+':'+T:'Le comentaste la foto a '+P+':'+T;
+    else if(n.yo) txt=n.foto==='like'?'Te gustó la foto de '+P:n.foto==='resp'?'Le respondiste a '+P+':'+T:'Le escribiste a '+P+' por su foto:'+T;
     else txt=n.foto==='like'?'A '+Q+' le gustó la foto de '+P:n.foto==='resp'?Q+' le respondió a '+P+':'+T:Q+' comentó la foto de '+P+':'+T;
     const puede=n.esPara&&n.foto!=='like';
     return `<div class="nov"><div class="ico" style="--c:#d81b4a">${n.foto==='like'?'❤️':'💬'}</div><div class="col"><div class="txt">${txt}</div>
