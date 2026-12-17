@@ -306,6 +306,25 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   .personas{display:flex;flex-wrap:wrap;gap:6px}
   .persona{display:inline-flex;align-items:center;font-size:12px;font-weight:700;background:#f4f1ea;border-radius:20px;padding:4px 10px;color:var(--gris);max-width:100%;overflow:hidden;text-overflow:ellipsis}
   .persona.c{background:#fdf2e7;color:#a04d00}
+  .persona.con-foto{cursor:pointer}.persona.con-foto .av{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--naranja)}
+  /* ❤️ ventanita de la foto de perfil (tipo estado de WhatsApp) */
+  .fpop{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(20,16,12,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:20px}
+  .fpop.on{display:flex;animation:fpIn .18s ease-out}
+  .fp-caja{position:relative;background:#fff;border-radius:24px;width:100%;max-width:330px;padding:26px 20px 18px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.3);animation:fpZoom .22s cubic-bezier(.2,1.3,.5,1)}
+  .fp-x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:0;background:#f1ece4;color:var(--gris);font-size:16px;font-weight:800;cursor:pointer}
+  .fp-foto{width:190px;height:190px;border-radius:50%;object-fit:cover;display:block;margin:4px auto 12px;border:5px solid #fff;box-shadow:0 0 0 3px var(--naranja),0 10px 28px rgba(0,0,0,.22);background:#eee}
+  .fp-nom{font-weight:800;font-size:17px;color:var(--gris);margin-bottom:12px}
+  .fp-like{border:0;background:#fdecef;color:#d81b4a;border-radius:999px;padding:10px 18px;font-size:16px;font-weight:800;cursor:pointer;transition:transform .15s}
+  .fp-like.on{background:#d81b4a;color:#fff}.fp-like.pop{transform:scale(1.18)}
+  .fp-com{display:flex;gap:6px;margin-top:14px}.fp-com input{flex:1;margin:0;border-radius:999px;padding:10px 14px;font-size:14px}
+  .fp-com button{border:0;background:var(--naranja);color:#fff;border-radius:999px;padding:0 14px;font-weight:800;cursor:pointer}
+  .fp-nota{display:block;margin-top:10px;color:var(--suave);font-size:11.5px}
+  @keyframes fpIn{from{opacity:0}to{opacity:1}}@keyframes fpZoom{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+  .set-lista{display:flex;flex-direction:column;gap:8px}
+  .set-fila{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto auto;text-align:left;border:1px solid var(--linea);background:#fff;border-radius:14px;padding:12px 14px;cursor:pointer;font:inherit;color:var(--gris)}
+  .set-fila b{font-size:15px}.set-fila span{font-size:13px}.set-fila small{color:var(--suave);font-size:12px}
+  .set-fila i{grid-column:2;grid-row:1/4;align-self:center;font-style:normal;font-size:22px;color:var(--suave)}
+  .set-fila:active{background:#f6f2ea}
   .persona .quitar{border:0;background:none;color:var(--suave);font-size:15px;line-height:1;padding:0 0 0 6px;cursor:pointer;font-weight:800}
   .agregar-int{margin:10px 0 12px}.agint-form{display:flex;gap:8px;margin-top:8px}.agint-form input{flex:1;margin:0}.agint-form .boton{width:auto;margin:0;padding:10px 14px}
   .reu{border-left:3px solid #bdbdbd;padding:6px 0 6px 12px;margin-bottom:8px}
@@ -351,6 +370,16 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   nav .punto{position:absolute;top:4px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--rojo)}
   .cargando{position:fixed;inset:0;background:rgba(250,248,244,.75);display:none;align-items:center;justify-content:center;z-index:20}
   .cargando.on{display:flex}
+  /* 🎛️ consolita con faders que suben y bajan mientras se guarda un set (fondo transparente) */
+  .guardando{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(circle at center,rgba(255,255,255,.92) 0,rgba(255,255,255,.75) 120px,rgba(255,255,255,0) 230px);pointer-events:all;color:var(--gris)}
+  .guardando.on{display:flex}
+  .guardando .consola{width:112px;height:auto;color:var(--naranja);filter:drop-shadow(0 4px 10px rgba(0,0,0,.18))}
+  .guardando b{font-size:17px;text-shadow:0 1px 6px #fff,0 0 12px #fff}.guardando small{font-size:12px;color:var(--suave);text-shadow:0 0 8px #fff}
+  .guardando .f{animation:fader 1.4s ease-in-out infinite alternate}
+  .guardando .f1{animation-duration:1.1s}.guardando .f2{animation-duration:1.5s;animation-delay:-.4s}.guardando .f3{animation-duration:1.25s;animation-delay:-.9s}
+  .guardando .f4{animation:fader2 .9s ease-in-out infinite alternate}.guardando .f5{animation:fader2 1.2s ease-in-out infinite alternate;animation-delay:-.5s}
+  @keyframes fader{0%{transform:translateY(-12px)}100%{transform:translateY(16px)}}
+  @keyframes fader2{0%{transform:translateY(-12px)}100%{transform:translateY(12px)}}
   .rueda{width:38px;height:38px;border:4px solid var(--linea);border-top-color:var(--naranja);border-radius:50%;animation:g .8s linear infinite}
   @keyframes g{to{transform:rotate(360deg)}}
   .toast{position:fixed;left:16px;right:16px;bottom:90px;background:var(--gris);color:#fff;border-radius:12px;padding:12px 14px;
@@ -560,7 +589,15 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
 </nav>
 
 <div class="cargando" id="cargando"><div class="rueda"></div></div>
+<div class="guardando" id="guardandoSet"><svg class="consola" viewBox="0 0 120 100" aria-hidden="true">
+  <rect x="4" y="4" width="112" height="92" rx="14" fill="none" stroke="currentColor" stroke-width="6"/>
+  <g fill="none" stroke="currentColor" stroke-width="5"><circle cx="24" cy="24" r="7"/><circle cx="46" cy="24" r="7"/><circle cx="68" cy="24" r="7"/></g>
+  <g fill="currentColor"><circle cx="90" cy="19" r="4.5"/><circle cx="104" cy="19" r="4.5"/><circle cx="90" cy="33" r="4.5"/><circle cx="104" cy="33" r="4.5"/></g>
+  <g stroke="currentColor" stroke-width="4" stroke-linecap="round"><line x1="24" y1="44" x2="24" y2="86"/><line x1="46" y1="44" x2="46" y2="86"/><line x1="68" y1="44" x2="68" y2="86"/><line x1="90" y1="50" x2="90" y2="86"/><line x1="104" y1="50" x2="104" y2="86"/></g>
+  <g fill="#fff" stroke="currentColor" stroke-width="4"><rect class="f f1" x="15" y="58" width="18" height="9" rx="4.5"/><rect class="f f2" x="37" y="58" width="18" height="9" rx="4.5"/><rect class="f f3" x="59" y="58" width="18" height="9" rx="4.5"/><rect class="f f4" x="83" y="64" width="14" height="8" rx="4"/><rect class="f f5" x="97" y="64" width="14" height="8" rx="4"/></g>
+</svg><b>Guardando…</b><small>Armando los proyectos de REAPER y Ableton</small></div>
 <div class="toast" id="toast"></div>
+<div class="fpop" id="fotoPop"><div class="fp-caja" role="dialog" aria-modal="true"><button class="fp-x" id="fpX" aria-label="Cerrar">✕</button><div id="fpCont"></div></div></div>
 <div class="modal" id="modal"><div class="caja">
   <h2 id="mTitulo" style="margin-top:0"></h2><p class="sub" id="mTexto"></p>
   <button class="boton" id="mSi" style="background:var(--rojo)">Sí, cancelar</button>
@@ -1402,6 +1439,7 @@ return { PitchShifter: PitchShifter };
       .finally(()=>t&&clearTimeout(t));
   }
   function cargando(on){$('cargando').classList.toggle('on',!!on)}
+  function guardandoSet(on){$('guardandoSet').classList.toggle('on',!!on)}
   let tt; function aviso(txt,error){const t=$('toast');t.textContent=txt;t.className='toast on'+(error?' error':'');clearTimeout(tt);tt=setTimeout(()=>t.className='toast',3500)}
   function revisar(r){ if(r&&r.ok===false&&r.sesion){sesionVencida();return false} if(r&&r.ok===false){aviso(r.msg||'Algo falló',true);return false} return true }
   const esLider=()=>!!(usuario&&!usuario.publico);
@@ -1912,9 +1950,9 @@ return { PitchShifter: PitchShifter };
     box.querySelectorAll('audio').forEach(a=>a.addEventListener('play',()=>document.querySelectorAll('audio').forEach(o=>{ if(o!==a) o.pause() })));
   }
   // ---------- 🎛️ sets de REAPER (Alabanza)
-  let setSel=[], setTon={}, setOff={}, setVivo={}, setAbierto={}, setMus=[], vivoN=0, setVolver='tPanel', setDatos=null; const setAudios={};
+  let setSel=[], setTon={}, setOff={}, setVivo={}, setAbierto={}, setMus=[], vivoN=0, setVolver='tPanel', setDatos=null, setVista=null, setFiltro='prox'; const setAudios={};
   async function verSets(volver){
-    if(volver) setVolver=volver;
+    if(volver){ setVolver=volver; setVista=null; }
     PESTANAS.forEach(t=>$(t).classList.toggle('oculto',t!=='tSets')); window.scrollTo(0,0);
     const box=$('tSets'); box.innerHTML='<h2>Sets de alabanza</h2><div class="vacio">Cargando…</div>';
     try{ const r=await llamar('appSecuencias',token); if(!revisar(r))return; setDatos=r; pintarSets(); }
@@ -1954,23 +1992,36 @@ return { PitchShifter: PitchShifter };
   }
   function pintarSets(){ pararTono();
     const r=setDatos, box=$('tSets'), dlg=k=>{const d=deClave(k);const x=DIAS[d.getDay()];return x.charAt(0).toUpperCase()+x.slice(1)+' '+d.getDate()+' de '+MESES[d.getMonth()]};
-    let h='<h2>Sets de alabanza</h2><p class="sub">'+(r.coord?'Escoge las canciones y la app arma el proyecto de REAPER y el de Ableton Live con las salidas de la X32. Los músicos programados escuchan la premezcla aquí.':'Escucha la premezcla de las canciones del domingo para estudiarlas.')+'</p>';
-    if(!r.sets.length) h+='<div class="vacio">Todavía no hay sets armados para los próximos domingos.</div>';
-    const hoyS=clave(new Date()); let yaPas=false;
-    r.sets.slice().sort((a,b)=>{const pa=a.domingo<hoyS,pb=b.domingo<hoyS; return pa!==pb?(pa?1:-1):(pa?b.domingo.localeCompare(a.domingo):a.domingo.localeCompare(b.domingo))}).forEach(s=>{
-      if(s.domingo<hoyS&&!yaPas){ yaPas=true; h+='<h3>Sets anteriores</h3>'; }
-      h+=`<div class="set-c"${s.domingo<hoyS?' style="opacity:.85"':''}><h4>${esc(dlg(s.domingo))}</h4><small>${esc(s.nombre)}${s.quien?' · armado por '+esc(s.quien):''}</small>`+
+    const hoyS=clave(new Date());
+    const tarjeta=s=>`<div class="set-c"${s.domingo<hoyS?' style="opacity:.85"':''}><h4>${esc(dlg(s.domingo))}</h4><small>${esc(s.nombre)}${s.quien?' · armado por '+esc(s.quien):''}</small>`+
       s.canciones.map((c,i)=>c.vivo?`<div class="set-f"><span class="n">${i+1}</span><div class="col"><b>🎚 ${esc(c.titulo)}</b><span>Click y pad · ${esc(c.tono)} · ${esc(c.bpm)} BPM · ${esc(c.min)} min</span></div></div>`:`<div class="set-f"><span class="n">${i+1}</span><div class="col"><b>${esc(c.titulo)}</b><span>${esc([c.st?c.tonoOrig+' → '+c.tono:c.tono,c.bpm?c.bpm+' BPM':''].filter(Boolean).join(' · '))}${c.st&&c.pre?' · la premezcla está en el tono original':''}${c.off&&c.off.length?'<br>🔇 En mute: '+esc(c.off.join(', ')):''}</span>
         ${c.pre?(setAudios[c.pre]?`<audio controls src="${setAudios[c.pre]}"></audio>`:`<button class="oir" data-oir="${esc(c.pre)}">▶ Escuchar premezcla${c.st?' (tono original)':''}</button>`)+(c.st?`<div data-trc><button class="oir" data-tr="${esc(c.pre)}" data-st="${c.st}" style="background:#2f5d8a">🎚 Escuchar en ${esc(c.tono)} (${c.st>0?'+':''}${c.st})</button></div>`:''):'<span><br>Sin premezcla todavía</span>'}</div></div>`).join('')+
       (s.musicos&&s.musicos.length?`<small style="display:block;margin-top:6px">🎸 Músicos: ${esc(s.musicos.join(', '))}</small>`:'')+
       (r.coord&&s.rpp?`<a class="boton-mini" style="display:block;text-align:center;text-decoration:none" target="_blank" href="https://drive.google.com/uc?export=download&id=${esc(s.rpp)}">⬇️ Descargar el .RPP</a>
         ${s.als?`<a class="boton-mini" style="display:block;text-align:center;text-decoration:none;background:#2f5d8a;margin-top:6px" target="_blank" href="https://drive.google.com/uc?export=download&id=${esc(s.als)}">⬇️ Descargar para Ableton (.als)</a>`:''}
-        ${s.domingo>=hoyS?`<button class="boton sec" data-editar="${esc(s.domingo)}" style="margin-top:8px">Cambiar este set</button>`:''}
-        <button class="boton sec" data-borrar="${esc(s.domingo)}" style="margin-top:8px;color:#a1281c">🗑 Eliminar este set</button>`:'')+'</div>'; });
-    if(r.coord){
-      const doms=[]; const d=new Date(); d.setDate(d.getDate()+((7-d.getDay())%7)); for(let i=0;i<8;i++){doms.push(clave(d)); d.setDate(d.getDate()+7);}
+        <button class="boton sec" data-borrar="${esc(s.id)}" style="margin-top:8px;color:#a1281c">🗑 Eliminar este set</button>`:'')+'</div>';
+    let h;
+    if(!r.coord){   // músicos: ven sus sets con las premezclas
+      h='<h2>Sets de alabanza</h2><p class="sub">Escucha la premezcla de las canciones del set para estudiarlas.</p>';
+      if(!r.sets.length) h+='<div class="vacio">Todavía no hay sets armados para los próximos jueves y domingos.</div>';
+      let yaPas=false;
+      r.sets.slice().sort((a,b)=>{const pa=a.domingo<hoyS,pb=b.domingo<hoyS; return pa!==pb?(pa?1:-1):(pa?b.domingo.localeCompare(a.domingo):a.domingo.localeCompare(b.domingo))}).forEach(s=>{
+        if(s.domingo<hoyS&&!yaPas){ yaPas=true; h+='<h3>Sets anteriores</h3>'; } h+=tarjeta(s); });
+    } else if(!setVista){   // 📋 lista de sets: toca uno para editarlo
+      const prox=setFiltro!=='prev', L=r.sets.filter(s=>prox?s.domingo>=hoyS:s.domingo<hoyS).sort((a,b)=>prox?a.domingo.localeCompare(b.domingo):b.domingo.localeCompare(a.domingo));
+      h=`<h2>Editar sets</h2><p class="sub">Toca un set para cambiarlo, o arma uno nuevo. Al guardar, la app crea los proyectos de REAPER y de Ableton Live.</p>
+        <div class="chips" id="stFil"><button data-fil="prox" class="${prox?'on':''}">📅 Próximos</button><button data-fil="prev" class="${prox?'':'on'}">🕘 Anteriores</button></div>
+        <button class="boton" id="stNuevo" style="margin:8px 0 12px">＋ Armar un set nuevo</button>
+        <div class="set-lista">${L.map(s=>`<button class="set-fila" data-abrir="${esc(s.id)}"><b>${esc(dlg(s.domingo))}</b><span>${esc(s.nombre)}</span><small>${s.canciones.length} canci${s.canciones.length===1?'ón':'ones'}${s.quien?' · '+esc(s.quien):''}</small><i>›</i></button>`).join('')||`<div class="vacio">${prox?'No hay sets para los próximos jueves y domingos.':'No hay sets anteriores.'}</div>`}</div>`;
+    } else {
+      const ya=setVista!=='nuevo'&&r.sets.find(s=>s.id===setVista);
+      h=`<button class="boton sec" id="stLista" style="margin:0 0 10px">← Todos los sets</button><h2>${ya?'Editar set':'Nuevo set'}</h2>`+(ya?tarjeta(ya)+'<h3>Cambiar el set</h3>':'');
+    }
+    if(r.coord&&setVista){
+      const doms=[]; const d=new Date(); d.setHours(12,0,0,0); for(let i=0;i<60&&doms.length<16;i++){ if(d.getDay()===0||d.getDay()===4) doms.push(clave(d)); d.setDate(d.getDate()+1); }   // jueves y domingos
+      const yaSet=setVista!=='nuevo'&&r.sets.find(s=>s.id===setVista); if(yaSet&&doms.indexOf(yaSet.domingo)<0) doms.unshift(yaSet.domingo);   // un set anterior también se puede corregir
       const por={}; (r.libreria||[]).forEach(c=>por[c.id]=c);
-      h+=`<h3>Armar un set</h3><label>DOMINGO</label><select id="stDom">${doms.map(k=>`<option value="${k}">${esc(dlg(k))}</option>`).join('')}</select>
+      h+=`<label>FECHA (JUEVES O DOMINGO)</label><select id="stDom">${doms.map(k=>`<option value="${k}">${esc(dlg(k))}</option>`).join('')}</select>
         <label>NOMBRE (OPCIONAL)</label><input id="stNom" placeholder="Ej: Santa cena">
         <label>MÚSICOS DE ESTE SET</label><div class="chips" id="stMus">${(r.equipo||[]).map(p=>`<button data-mus="${esc(p.id)}" class="${setMus.includes(p.id)?'on':''}">${esc(p.nombre)}</button>`).join('')||'<small>No encontré integrantes de Alabanza.</small>'}</div>
         <small style="display:block;margin:-4px 0 8px;color:var(--suave)">Ellos podrán escuchar las premezclas desde su app.</small>
@@ -1986,17 +2037,26 @@ return { PitchShifter: PitchShifter };
             <select data-ton="${esc(id)}" style="margin-top:4px;padding:4px 8px;font-size:13px;width:auto">${[-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6].map(st=>`<option value="${st}"${(setTon[id]||0)===st?' selected':''}>${c.tono?esc(transp(c.tono,st))+' · ':''}${st===0?'tono original':(st>0?'+':'')+st+' semitono'+(Math.abs(st)>1?'s':'')}</option>`).join('')}</select>
             ${ps.length?`<button class="oir" data-pis="${esc(id)}" style="background:#6b6257">🎛 Pistas (${ps.length-off.length}/${ps.length} sonando)</button>
             ${setAbierto[id]?`<div class="chips" style="margin-top:6px">${ps.map(p=>`<button data-pt="${esc(id)}" data-pn="${esc(p)}" class="${off.includes(p)?'':'on'}">${esc(p)}</button>`).join('')}</div><small style="color:var(--suave)">Las que apagues quedan en mute en el proyecto (no se borran). Click y guía siempre suenan.</small>`:''}`:''}</div>${flechas}</div>`}).join(''):'<small>Toca + en la librería para agregar canciones.</small>'}</div>
-        <button class="boton" id="stCrear"${setSel.length?'':' disabled'}>🎛️ Crear el proyecto de REAPER</button>
-        <label>LIBRERÍA (${(r.libreria||[]).length} canciones)</label><input id="stBus" placeholder="Buscar canción, tono o BPM…">
+        <label>AGREGAR CANCIONES · LIBRERÍA (${(r.libreria||[]).length} canciones)</label><input id="stBus" placeholder="Buscar canción, tono o BPM…">
         <div class="set-lib" id="stLib"></div>
-        <button class="boton sec" id="stAct">🔄 Actualizar librería</button><p class="sub" style="font-size:12px">${r.indice?'Última actualización: '+esc(new Date(r.indice).toLocaleString('es-CO')):'La librería todavía no se ha leído: toca «Actualizar librería».'} Úsalo cuando agregues canciones o premezclas a la carpeta de Drive.</p>`;
+        <button class="boton sec" id="stAct">🔄 Actualizar librería</button><p class="sub" style="font-size:12px">${r.indice?'Última actualización: '+esc(new Date(r.indice).toLocaleString('es-CO')):'La librería todavía no se ha leído: toca «Actualizar librería».'} Úsalo cuando agregues canciones o premezclas a la carpeta de Drive.</p>
+        <button class="boton" id="stCrear"${setSel.length?'':' disabled'} style="margin-top:14px">💾 Guardar y crear proyectos (REAPER + Ableton)</button>`;
     }
     h+='<button class="boton sec" id="stVolver">Volver</button>';
     box.innerHTML=h;
-    $('stVolver').onclick=()=>mostrarTab(setVolver);
+    $('stVolver').onclick=()=>{ if(r.coord&&setVista){ setVista=null; pintarSets(); window.scrollTo(0,0); } else mostrarTab(setVolver); };
+    const limpiar=()=>{ setSel=[]; setTon={}; setOff={}; setVivo={}; setAbierto={}; setMus=[]; };
+    const abrir=dom=>{ limpiar(); setVista=dom;
+      const s=dom!=='nuevo'&&r.sets.find(x=>x.id===dom);
+      if(s){ setSel=s.canciones.map(c=>{ if(c.vivo){ const k='vivo:'+(++vivoN)+Date.now(); setVivo[k]={nombre:c.titulo==='En vivo'?'':c.titulo,bpm:+c.bpm||72,tono:c.tono||'D',min:+c.min||5}; return k; } if(c.st) setTon[c.id]=c.st; if(c.off&&c.off.length) setOff[c.id]=c.off.slice(); return c.id; }); setMus=(s.musicosId||[]).slice(); }
+      pintarSets(); if(s){ $('stDom').value=s.domingo; $('stNom').value=s.nombre; } window.scrollTo(0,0); };
+    box.querySelectorAll('[data-abrir]').forEach(b=>b.onclick=()=>abrir(b.dataset.abrir));
+    box.querySelectorAll('[data-fil]').forEach(b=>b.onclick=()=>{ setFiltro=b.dataset.fil; pintarSets(); });
+    if($('stNuevo')) $('stNuevo').onclick=()=>abrir('nuevo');
+    if($('stLista')) $('stLista').onclick=()=>{ setVista=null; pintarSets(); window.scrollTo(0,0); };
     box.querySelectorAll('[data-borrar]').forEach(b=>b.onclick=async()=>{
       if(!b.dataset.ok){ b.dataset.ok='1'; b.textContent='¿Seguro? Toca otra vez para eliminar'; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.ok; b.textContent='🗑 Eliminar este set'; } },4000); return; }
-      cargando(1); try{ const x=await llamar('appSecEliminar',token,b.dataset.borrar); if(!revisar(x))return; aviso(x.msg); await verSets(); }catch(e){aviso(e.message,1)} finally{cargando(0)} });
+      cargando(1); try{ const x=await llamar('appSecEliminar',token,b.dataset.borrar); if(!revisar(x))return; aviso(x.msg); setVista=null; limpiar(); await verSets(); }catch(e){aviso(e.message,1)} finally{cargando(0)} });
     box.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>tocarEnTono(b.dataset.tr,+b.dataset.st,b.parentNode));
     box.querySelectorAll('[data-oir]').forEach(b=>b.onclick=async()=>{ const id=b.dataset.oir;
       try{ if(!setAudios[id]){ b.disabled=true; b.textContent='Cargando audio…';
@@ -2005,7 +2065,7 @@ return { PitchShifter: PitchShifter };
           setAudios[id]=URL.createObjectURL(new Blob([a],{type:x.mime})); }
         const au=document.createElement('audio'); au.controls=true; au.src=setAudios[id]; au.style.width='100%'; b.replaceWith(au); au.play().catch(()=>{});
       }catch(e){ b.disabled=false; b.textContent='▶ Escuchar premezcla'; aviso(e.message,1) } });
-    if(!r.coord) return;
+    if(!r.coord||!setVista) return;
     box.querySelectorAll('[data-mus]').forEach(b=>b.onclick=()=>{ const id=b.dataset.mus, i=setMus.indexOf(id); if(i>=0) setMus.splice(i,1); else setMus.push(id); b.classList.toggle('on',i<0); });
     const lib=()=>{ const q=norm(($('stBus')||{}).value||''); const L=(r.libreria||[]).filter(c=>!q||norm(c.titulo+' '+c.tono+' '+c.bpm).includes(q)).slice(0,80);
       $('stLib').innerHTML=`<div class="set-f"><div class="col"><b>🎚 CLICK Y PAD</b><span>Canción en vivo sin secuencia: escoges el tempo y la nota del pad</span></div><button data-vivo="1">+</button></div>`+L.map(c=>`<div class="set-f"><div class="col"><b>${esc(c.titulo)}</b><span>${esc([c.tono,c.bpm?c.bpm+' BPM':''].filter(Boolean).join(' · '))}${c.pre?' · 🎧':''}</span></div><button data-add="${esc(c.id)}"${setSel.includes(c.id)?' disabled':''}>+</button></div>`).join('')||'<div class="vacio">Nada con ese nombre.</div>';
@@ -2023,12 +2083,10 @@ return { PitchShifter: PitchShifter };
     box.querySelectorAll('[data-vm]').forEach(s=>s.onchange=()=>{ setVivo[s.dataset.vm].min=+s.value; });
     box.querySelectorAll('[data-pis]').forEach(b=>b.onclick=()=>{ setAbierto[b.dataset.pis]=!setAbierto[b.dataset.pis]; re(); });
     box.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{ const id=b.dataset.pt, n=b.dataset.pn, o=setOff[id]=setOff[id]||[], i=o.indexOf(n); if(i>=0) o.splice(i,1); else o.push(n); re(); });
-    box.querySelectorAll('[data-editar]').forEach(b=>b.onclick=()=>{ const s=r.sets.find(x=>x.domingo===b.dataset.editar); setTon={}; setOff={}; setVivo={}; setAbierto={};
-      setSel=s.canciones.map(c=>{ if(c.vivo){ const k='vivo:'+(++vivoN)+Date.now(); setVivo[k]={nombre:c.titulo==='En vivo'?'':c.titulo,bpm:+c.bpm||72,tono:c.tono||'D',min:+c.min||5}; return k; } if(c.st) setTon[c.id]=c.st; if(c.off&&c.off.length) setOff[c.id]=c.off.slice(); return c.id; }); setMus=(s.musicosId||[]).slice(); pintarSets(); $('stDom').value=s.domingo; $('stNom').value=s.nombre; $('stSel').scrollIntoView({behavior:'smooth'}); });
     $('stAct').onclick=async()=>{ cargando(1); try{ const x=await llamar('appSecActualizar',token); if(!revisar(x))return; aviso(x.msg); await verSets(); }catch(e){aviso(e.message,1)} finally{cargando(0)} };
-    $('stCrear').onclick=async()=>{ cargando(1); try{ const x=await llamar('appSecCrear',token,{domingo:$('stDom').value,nombre:$('stNom').value,musicos:setMus,
+    $('stCrear').onclick=async()=>{ guardandoSet(1); try{ const x=await llamar('appSecCrear',token,{setId:setVista!=='nuevo'?setVista:'',domingo:$('stDom').value,nombre:$('stNom').value,musicos:setMus,
           items:setSel.map(id=>id.startsWith('vivo:')?Object.assign({vivo:1},setVivo[id]):{id,st:setTon[id]||0,off:setOff[id]||[]})}); if(!revisar(x))return;
-        aviso(x.msg); setSel=[]; setTon={}; setOff={}; setVivo={}; setAbierto={}; setMus=[]; await verSets(); }catch(e){aviso(e.message,1)} finally{cargando(0)} };
+        aviso(x.msg); limpiar(); setVista=null; await verSets(); }catch(e){aviso(e.message,1)} finally{guardandoSet(0)} };
   }
   function verSubir(destinos,volver){
     PESTANAS.forEach(t=>$(t).classList.toggle('oculto',t!=='tSubir')); window.scrollTo(0,0);
@@ -2084,7 +2142,7 @@ return { PitchShifter: PitchShifter };
       r.ministerios.forEach((m,i)=>{
         const coord=m.rol==='coordinador';
         html+=`<div class="min"><div class="min-cab"><b>${esc(m.nombre)}</b><span class="rol ${m.rol}">${coord?'Coordinas':'Equipo'}</span></div><div class="min-cuerpo">
-          <h3>Equipo</h3><div class="personas">${m.coordinadores.map(c=>`<span class="persona c">${avatarHtml(c,'av')}★ ${esc(c.nombre)}</span>`).join('')}${m.equipo.map(c=>`<span class="persona">${avatarHtml(c,'av')}${esc(c.nombre)}${coord?`<button class="quitar" data-quitar="${esc(c.id)}" data-nom="${esc(c.nombre)}" data-min="${esc(m.nombre)}" aria-label="Quitar">×</button>`:''}</span>`).join('')}</div>
+          <h3>Equipo</h3><div class="personas">${m.coordinadores.map(c=>`<span class="persona c${c.foto?' con-foto':''}"${c.foto?` data-vf="${esc(c.id)}"`:''}>${avatarHtml(c,'av')}★ ${esc(c.nombre)}</span>`).join('')}${m.equipo.map(c=>`<span class="persona${c.foto?' con-foto':''}"${c.foto?` data-vf="${esc(c.id)}"`:''}>${avatarHtml(c,'av')}${esc(c.nombre)}${coord?`<button class="quitar" data-quitar="${esc(c.id)}" data-nom="${esc(c.nombre)}" data-min="${esc(m.nombre)}" aria-label="Quitar">×</button>`:''}</span>`).join('')}</div>
           ${coord?`<div class="agregar-int"><button class="boton-mini" data-agint="${i}">+ Agregar integrante</button>
             <div class="agint-form oculto" id="agint-${i}"><input type="email" inputmode="email" autocapitalize="off" placeholder="correo@gmail.com"><button class="boton" data-agok="${i}">Agregar</button></div></div>`:''}
           `;
@@ -2110,7 +2168,7 @@ return { PitchShifter: PitchShifter };
         };
         m.reuniones.forEach(ev=>pintaReu(ev,false));
         if((m.pasadas||[]).length){ html+='<h3>Reuniones anteriores</h3>'; m.pasadas.forEach(ev=>pintaReu(ev,true)); }
-        if(/ALABANZA/i.test(m.nombre)) html+=(coord||usuario.admin)?`<button class="boton-mini" data-sets="1" style="background:#2f5d8a">🎛️ ARMAR SET DE REAPER</button>`:`<button class="boton-mini" data-sets="1" style="background:#2f5d8a">🎧 SETS Y PREMEZCLAS</button>`;
+        if(/ALABANZA/i.test(m.nombre)) html+=(coord||usuario.admin||usuario.sets)?`<button class="boton-mini" data-sets="1" style="background:#2f5d8a">🎛️ EDITAR SETS</button>`:`<button class="boton-mini" data-sets="1" style="background:#2f5d8a">🎧 SETS Y PREMEZCLAS</button>`;
         (m.enlaces||[]).forEach(x=>{ html+=`<a class="boton-mini" style="display:block;text-align:center;text-decoration:none;margin:10px 0" target="_blank" rel="noopener" href="${esc(x.url)}">🎚️ ${esc(x.titulo)}</a>`; });
         if(m.material){ html+='<h3>📚 Material</h3>';
           html+=m.material.length?'<div class="rec-caja">'+m.material.map(filaArchivo).join('')+'</div>':'<div class="t-det">Todavía no hay material.</div>';
@@ -2129,6 +2187,8 @@ return { PitchShifter: PitchShifter };
       box.querySelectorAll('[data-mat]').forEach(b=>b.onclick=()=>verSubir([r.ministerios[+b.dataset.mat].nombre],'tPanel'));
       activarAudios(box);
       box.querySelectorAll('[data-foto]').forEach(b=>b.onclick=()=>verFotos(r.ministerios[+b.dataset.foto].nombre));
+      box.querySelectorAll('[data-vf]').forEach(b=>b.onclick=e=>{ if(e.target.closest('.quitar')) return; const id=b.dataset.vf;
+        let p=null; r.ministerios.forEach(m=>(m.coordinadores||[]).concat(m.equipo||[]).forEach(c=>{ if(c.id===id&&!p) p=c; })); if(p) verFotoPersona(p); });
       box.querySelectorAll('[data-prog]').forEach(b=>b.onclick=()=>verFormulario(null,r.ministerios[+b.dataset.prog].nombre));
       box.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>verFormulario(todas.find(x=>x.id===b.dataset.ed)));
       box.querySelectorAll('[data-can]').forEach(b=>b.onclick=()=>confirmarCancelar(todas.find(x=>x.id===b.dataset.can)));
@@ -2714,6 +2774,29 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
   function avatarHtml(p,cls){ cls=cls||''; const n=p.nombre||'';
     if(p.foto&&/^data:image\//.test(p.foto)) return `<img class="${cls}" src="${esc(p.foto)}" alt="" draggable="false">`;
     return `<i class="${cls}" style="background:${colorDe(n)}">${esc(iniciales(n))}</i>`; }
+  // ❤️ ver la foto de un compañero en grande, darle me gusta o dejarle un comentario
+  function verFotoPersona(p){
+    const pop=$('fotoPop'), cont=$('fpCont'), cerrar=()=>pop.classList.remove('on');
+    $('fpX').onclick=cerrar; pop.onclick=e=>{ if(e.target===pop) cerrar(); };
+    document.onkeydown=e=>{ if(e.key==='Escape'&&pop.classList.contains('on')) cerrar(); };
+    const corazon=(n,yo)=>`<button class="fp-like${yo?' on':''}" id="fpLike">${yo?'❤️':'🤍'} Me gusta${n?' · '+n:''}</button>`;
+    cont.innerHTML=`<img class="fp-foto" id="fpImg" src="${esc(p.foto)}" alt=""><div class="fp-nom">${esc(p.nombre)}</div><div id="fpAcc"><small style="color:var(--suave)">Cargando…</small></div>`;
+    pop.classList.add('on');
+    llamar('appFotoVer',token,p.id).then(x=>{ if(!pop.classList.contains('on')) return; if(!x||!x.ok){ $('fpAcc').innerHTML=''; return; }
+      if(x.grande) $('fpImg').src=x.grande;
+      if(x.esMio){ $('fpAcc').innerHTML=`<div class="fp-like on" style="display:inline-block">❤️ ${x.likes} me gusta</div><small class="fp-nota">Es tu foto. Los comentarios te llegan a Novedades.</small>`; return; }
+      let likes=x.likes, yo=x.yoLike;
+      $('fpAcc').innerHTML=corazon(likes,yo)+`<div class="fp-com"><input id="fpTxt" maxlength="200" placeholder="Escríbele algo bonito…"><button id="fpEnv">➤</button></div><small class="fp-nota">Le llega a ${esc(String(p.nombre).split(' ')[0])} en sus Novedades.</small>`;
+      const pintarLike=()=>{ const b=$('fpLike'); b.outerHTML=corazon(likes,yo); $('fpLike').onclick=dar; };
+      const dar=async()=>{ yo=!yo; likes+=yo?1:-1; pintarLike(); if(yo){ const b=$('fpLike'); b.classList.add('pop'); setTimeout(()=>b.classList.remove('pop'),180); }
+        try{ const y=await llamar('appFotoReaccion',token,{id:p.id}); if(y&&y.ok){ likes=y.likes; yo=y.yoLike; pintarLike(); } else if(y&&y.msg) aviso(y.msg,1); }catch(e){} };
+      $('fpLike').onclick=dar;
+      const enviar=async()=>{ const t=$('fpTxt').value.trim(); if(!t) return; $('fpEnv').disabled=true;
+        try{ const y=await llamar('appFotoReaccion',token,{id:p.id,comentario:t}); if(y&&y.ok){ $('fpTxt').value=''; aviso(y.msg); } else aviso((y&&(y.msg||y.error))||'No se pudo enviar',1); }
+        catch(e){ aviso(e.message,1) } finally{ if($('fpEnv')) $('fpEnv').disabled=false; } };
+      $('fpEnv').onclick=enviar; $('fpTxt').onkeydown=e=>{ if(e.key==='Enter') enviar(); };
+    }).catch(()=>{ if($('fpAcc')) $('fpAcc').innerHTML=''; });
+  }
   function recortar(file,lado,calidad){   // recorta al centro en cuadrado y lo achica
     return new Promise((ok,mal)=>{ const url=URL.createObjectURL(file), img=new Image();
       img.onload=()=>{ const m=Math.min(img.width,img.height), sx=(img.width-m)/2, sy=(img.height-m)/2;
@@ -2762,7 +2845,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
   // ---------- novedades
   const ACC={'Subió fotos':['var(--naranja)','📷'],'Programó':['var(--oliva)','+'],'Cambió':['var(--azul)','✎'],'Reprogramó':['var(--azul)','↻'],'Canceló':['var(--rojo)','×'],'Equipo actualizado':['var(--amarillo)','★'],'Cerró acta':['#1e7a46','📝'],'Agregó integrante':['#1e7a46','＋'],'Quitó integrante':['#a1281c','－'],'Subió acta':['#1e7a46','📄'],
     'Entró a la app':['#2563a8','🔑'],'Abrió la app':['#8a8a8a','👀'],'Cerró sesión':['#8a8a8a','🚪'],'Clave incorrecta':['#a1281c','⚠️'],
-    'Cambió su foto de perfil':['#7b3fa0','🖼️'],'Quitó su foto de perfil':['#7b3fa0','🖼️'],'Tomó asistencia':['#1e7a46','✅'],
+    'Cambió su foto de perfil':['#7b3fa0','🖼️'],'Le gustó tu foto':['#d81b4a','❤️'],'Comentó tu foto':['#d81b4a','💬'],'Quitó su foto de perfil':['#7b3fa0','🖼️'],'Tomó asistencia':['#1e7a46','✅'],
     'Hoja de vida':['#b8860b','📄'],'Grupo de vida':['#2f7d6b','🏠'],'Llenó ficha de nuevo':['#2563a8','📝']};
   const ACT='Actividad de la app'; let filtroNov='todo', ultNov=null;
   function hace(iso){ const d=new Date(iso), s=(Date.now()-d)/1000;
