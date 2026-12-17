@@ -1954,7 +1954,7 @@ return { PitchShifter: PitchShifter };
   }
   function pintarSets(){ pararTono();
     const r=setDatos, box=$('tSets'), dlg=k=>{const d=deClave(k);const x=DIAS[d.getDay()];return x.charAt(0).toUpperCase()+x.slice(1)+' '+d.getDate()+' de '+MESES[d.getMonth()]};
-    let h='<h2>Sets de alabanza</h2><p class="sub">'+(r.coord?'Escoge las canciones y la app arma el proyecto de REAPER con los buses de la X32. Los músicos programados escuchan la premezcla aquí.':'Escucha la premezcla de las canciones del domingo para estudiarlas.')+'</p>';
+    let h='<h2>Sets de alabanza</h2><p class="sub">'+(r.coord?'Escoge las canciones y la app arma el proyecto de REAPER y el de Ableton Live con las salidas de la X32. Los músicos programados escuchan la premezcla aquí.':'Escucha la premezcla de las canciones del domingo para estudiarlas.')+'</p>';
     if(!r.sets.length) h+='<div class="vacio">Todavía no hay sets armados para los próximos domingos.</div>';
     const hoyS=clave(new Date()); let yaPas=false;
     r.sets.slice().sort((a,b)=>{const pa=a.domingo<hoyS,pb=b.domingo<hoyS; return pa!==pb?(pa?1:-1):(pa?b.domingo.localeCompare(a.domingo):a.domingo.localeCompare(b.domingo))}).forEach(s=>{
@@ -1964,6 +1964,7 @@ return { PitchShifter: PitchShifter };
         ${c.pre?(setAudios[c.pre]?`<audio controls src="${setAudios[c.pre]}"></audio>`:`<button class="oir" data-oir="${esc(c.pre)}">▶ Escuchar premezcla${c.st?' (tono original)':''}</button>`)+(c.st?`<div data-trc><button class="oir" data-tr="${esc(c.pre)}" data-st="${c.st}" style="background:#2f5d8a">🎚 Escuchar en ${esc(c.tono)} (${c.st>0?'+':''}${c.st})</button></div>`:''):'<span><br>Sin premezcla todavía</span>'}</div></div>`).join('')+
       (s.musicos&&s.musicos.length?`<small style="display:block;margin-top:6px">🎸 Músicos: ${esc(s.musicos.join(', '))}</small>`:'')+
       (r.coord&&s.rpp?`<a class="boton-mini" style="display:block;text-align:center;text-decoration:none" target="_blank" href="https://drive.google.com/uc?export=download&id=${esc(s.rpp)}">⬇️ Descargar el .RPP</a>
+        ${s.als?`<a class="boton-mini" style="display:block;text-align:center;text-decoration:none;background:#2f5d8a;margin-top:6px" target="_blank" href="https://drive.google.com/uc?export=download&id=${esc(s.als)}">⬇️ Descargar para Ableton (.als)</a>`:''}
         ${s.domingo>=hoyS?`<button class="boton sec" data-editar="${esc(s.domingo)}" style="margin-top:8px">Cambiar este set</button>`:''}
         <button class="boton sec" data-borrar="${esc(s.domingo)}" style="margin-top:8px;color:#a1281c">🗑 Eliminar este set</button>`:'')+'</div>'; });
     if(r.coord){
