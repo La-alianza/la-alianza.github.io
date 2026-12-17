@@ -318,6 +318,9 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   .fp-like.on{background:#d81b4a;color:#fff}.fp-like.pop{transform:scale(1.18)}
   .fp-com{display:flex;gap:6px;margin-top:14px}.fp-com input{flex:1;margin:0;border-radius:999px;padding:10px 14px;font-size:14px;background:rgba(255,255,255,.85);border-color:rgba(255,255,255,.6)}
   .fp-com button{border:0;background:var(--naranja);color:#fff;border-radius:999px;padding:0 14px;font-weight:800;cursor:pointer}
+  .ses-lista{display:flex;flex-direction:column;gap:6px}.ses-f{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--linea);border-radius:12px;padding:8px 10px;background:#fff}
+  .ses-f b{font-size:14px}.ses-f small{display:block;color:var(--suave);font-size:12px}.ses-f .ses-tu{display:inline;color:var(--verde,#2e7d32);font-weight:800}
+  .ses-f button{border:1px solid var(--linea);background:#fff;border-radius:999px;padding:6px 12px;font-weight:800;color:var(--gris);cursor:pointer}.ses-f button.rojo{background:var(--rojo);color:#fff;border-color:var(--rojo)}
   .nov-rbtn{border:0;background:none;color:var(--naranja);font-weight:800;font-size:12px;padding:0;cursor:pointer}
   .nov-resp{display:flex;gap:6px;margin-top:6px}.nov-resp.oculto{display:none}.nov-resp input{flex:1;margin:0;border-radius:999px;padding:8px 12px;font-size:13px}
   .nov-resp button{border:0;background:var(--naranja);color:#fff;border-radius:999px;padding:0 12px;font-weight:800}
@@ -2388,6 +2391,16 @@ return { PitchShifter: PitchShifter };
     if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f],title:nombre}); return }catch(e){ if(e.name==='AbortError')return } }
     descargar(blob,nombre); aviso('Tu navegador no deja compartir directo: se descargó el archivo.');
   }
+  async function verSesiones(){
+    const box=$('hSes'); box.innerHTML='<p class="sub">Cargando…</p>';
+    try{ const r=await llamar('appSesionesVer',token); if(!revisar(r)){ box.innerHTML=''; return; }
+      if(!r.lista.length){ box.innerHTML='<p class="sub">No hay sesiones registradas todavía.</p>'; return; }
+      box.innerHTML='<div class="ses-lista">'+r.lista.map(s=>`<div class="ses-f"><div><b>${esc(s.nombre)}</b>${s.mia?' <small class="ses-tu">este celular</small>':''}<small>${esc(s.equipo||'—')} · ${s.uso?esc(hace(s.uso)):'—'}</small></div>${s.mia?'':`<button data-cs="${esc(s.id)}">Cerrar</button>`}</div>`).join('')+'</div>';
+      box.querySelectorAll('[data-cs]').forEach(b=>b.onclick=async()=>{
+        if(b.dataset.ok!=='1'){ b.dataset.ok='1'; b.textContent='¿Seguro?'; b.classList.add('rojo'); setTimeout(()=>{ if(b.isConnected){ b.dataset.ok=''; b.textContent='Cerrar'; b.classList.remove('rojo'); } },4000); return; }
+        cargando(1); try{ const x=await llamar('appSesionCerrar',token,b.dataset.cs,false); if(revisar(x)){ aviso(x.msg); verSesiones(); } }catch(e){ aviso(e.message,1) } finally{ cargando(0) } });
+    }catch(e){ box.innerHTML=''; aviso(e.message,1); }
+  }
   function verHerr(){
     PESTANAS.forEach(t=>$(t).classList.toggle('oculto',t!=='tHerr')); window.scrollTo(0,0);
     const box=$('tHerr');
@@ -2405,8 +2418,10 @@ return { PitchShifter: PitchShifter };
         <div class="meses12">${MES3.map((m,i)=>`<button data-m="${i}">${cap(m)}</button>`).join('')}</div>
         <div class="fila"><div><button class="boton" id="hPdfMes" style="margin-top:12px">Calendario (PDF)</button></div>
           <div><button class="boton" id="hPdfPlan" style="margin-top:12px;background:var(--azul)">Planner (PDF)</button></div></div></div>
+      ${usuario.admin?'<div class="herr-caja"><h3>🔐 Sesiones abiertas</h3><p class="sub" style="margin:0 0 8px">Quién tiene la app abierta y en qué equipo. Si alguien pierde el celular o deja la iglesia, cierra su sesión.</p><div id="hSes"><button class="boton sec" id="hSesVer">Ver sesiones</button></div></div>':''}
       <div id="hRes"></div>
       <button class="boton sec" id="hVolver">Volver</button>`;
+    if($('hSesVer')) $('hSesVer').onclick=()=>verSesiones();
     const pintarMeses=()=>box.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',herrMeses.has(+b.dataset.m)));
     pintarMeses();
     box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ const m=+b.dataset.m; herrMeses.has(m)?herrMeses.delete(m):herrMeses.add(m); pintarMeses() });
@@ -2930,7 +2945,9 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
       if(!revisar(r)) return; guardar('abPushTok',fcm); aviso(r.msg); }
     catch(e){ aviso('No se pudo activar: '+e.message,1); } finally{ cargando(0); pintarNov(); }
   }
-  async function desactivarPush(){ cargando(1);
+  async function desactivarPush(){
+    if(!confirm('¿Desactivar las notificaciones?\n\nDejarás de recibir en tiempo real los anuncios de la iglesia, los cambios en las reuniones de tu ministerio, los repertorios donde te programen y los mensajes a tu foto.\n\nPodrás volver a activarlas cuando quieras desde Novedades.')) return;
+    cargando(1);
     try{ const fcm=leer('abPushTok'); try{ const msg=await cargarFirebase(); await msg.deleteToken(); }catch(e){}
       const r=await llamar('appPushQuitar',token,fcm); if(r&&r.ok) aviso(r.msg); try{localStorage.removeItem('abPushTok')}catch(e){} }
     catch(e){ aviso(e.message,1); } finally{ cargando(0); pintarNov(); } }
@@ -2959,7 +2976,11 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
 
   // ---------- ingreso de líderes
   function paso(id){ ['pasoCorreo','pasoClave','pasoCodigo'].forEach(x=>$(x).classList.toggle('oculto',x!==id)); if(id==='pasoCorreo')$('correo').value=leer('abCorreo')||'' }
-  async function pedirCodigo(primera){
+  const equipoNom=()=>(/iPhone/.test(navigator.userAgent)?'iPhone':/iPad/.test(navigator.userAgent)?'iPad':/Android/.test(navigator.userAgent)?'Android':/Mac/.test(navigator.userAgent)?'Mac':/Windows/.test(navigator.userAgent)?'Windows':'Otro')+((navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches))?' · app':' · navegador');
+  let modoMiembro=false;
+  function pasoCodigoMiembro(on){ modoMiembro=on; ['clave1','clave2','nombreNuevo'].forEach(id=>{ $(id).classList.toggle('oculto',on); const l=document.querySelector('label[for='+id+']'); if(l) l.classList.toggle('oculto',on); });
+    $('btnCrear').textContent=on?'Entrar':'Guardar clave y entrar'; }
+  async function pedirCodigo(primera){ pasoCodigoMiembro(false);
     cargando(1); try{ const r=await llamar('appPedirCodigo',correoPendiente); if(!revisar(r))return;
       $('txtCodigo').textContent=(primera?'Es tu primera vez. ':'')+'Te enviamos un código a '+correoPendiente+' (puede tardar hasta 1 minuto; revisa también Spam). Escríbelo y crea tu clave.';
       $('codigo').value=$('clave1').value=$('clave2').value=''; paso('pasoCodigo'); $('codigo').focus();
@@ -2971,21 +2992,25 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     if(!revisar(r))return;
     correoPendiente=c; guardar('abCorreo',c);
     if(r.directo){ listo(r); aviso('¡Bienvenido!'); return }
+    if(r.codigoMiembro){ pasoCodigoMiembro(true); $('txtCodigo').textContent='Te enviamos un código de 6 números a '+c+' (puede tardar hasta 1 minuto; revisa también Spam). Escríbelo para entrar. Solo se pide esta vez en este celular.';
+      $('codigo').value=''; paso('pasoCodigo'); $('codigo').focus(); return }
     if(r.tieneClave){ $('clave').value=''; paso('pasoClave'); $('clave').focus() } else pedirCodigo(true);
   };
   $('correo').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnContinuar').click()});
   function listo(r){ token=r.token; usuario=r.usuario; guardar('abToken',token); guardarJ('c_arranque_'+token,{ok:true,info:info,usuario:usuario,token:token}); aplicarUsuario(); if(usuario.soloMiembro) pestana('tInicio'); else { pestana('tPanel'); revisarNovedades() } }
   $('btnEntrar').onclick=async()=>{
-    cargando(1); try{ const r=await llamar('appEntrar',correoPendiente,$('clave').value); if(!revisar(r))return; listo(r) }
+    cargando(1); try{ const r=await llamar('appEntrar',correoPendiente,$('clave').value,equipoNom()); if(!revisar(r))return; listo(r) }
     catch(e){aviso('Error: '+e.message,true)}finally{cargando(0)}
   };
   $('clave').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnEntrar').click()});
   $('btnOlvide').onclick=()=>pedirCodigo(false);
   $('btnCrear').onclick=async()=>{
     if($('codigo').value.replace(/\D/g,'').length!==6){aviso('Escribe el código de 6 números',true);return}
+    if(modoMiembro){ cargando(1); try{ const r=await llamar('appEntrarConCodigo',correoPendiente,$('codigo').value.replace(/\D/g,''),equipoNom()); if(!revisar(r))return; aviso('¡Bienvenido!'); listo(r) }
+      catch(e){aviso('Error: '+e.message,true)}finally{cargando(0)} return }
     if($('clave1').value.length<6){aviso('La clave debe tener al menos 6 caracteres',true);return}
     if($('clave1').value!==$('clave2').value){aviso('Las dos claves no coinciden',true);return}
-    cargando(1); try{ const r=await llamar('appVerificarCodigo',correoPendiente,$('codigo').value,$('clave1').value,$('nombreNuevo').value); if(!revisar(r))return;
+    cargando(1); try{ const r=await llamar('appVerificarCodigo',correoPendiente,$('codigo').value,$('clave1').value,$('nombreNuevo').value,equipoNom()); if(!revisar(r))return;
       aviso('¡Listo! Tu clave quedó guardada.'); listo(r) }
     catch(e){aviso('Error: '+e.message,true)}finally{cargando(0)}
   };
