@@ -310,15 +310,18 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   /* ❤️ ventanita de la foto de perfil (tipo estado de WhatsApp) */
   .fpop{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(20,16,12,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:20px}
   .fpop.on{display:flex;animation:fpIn .18s ease-out}
-  .fp-caja{position:relative;background:#fff;border-radius:24px;width:100%;max-width:330px;padding:26px 20px 18px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.3);animation:fpZoom .22s cubic-bezier(.2,1.3,.5,1)}
-  .fp-x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:0;background:#f1ece4;color:var(--gris);font-size:16px;font-weight:800;cursor:pointer}
-  .fp-foto{width:190px;height:190px;border-radius:50%;object-fit:cover;display:block;margin:4px auto 12px;border:5px solid #fff;box-shadow:0 0 0 3px var(--naranja),0 10px 28px rgba(0,0,0,.22);background:#eee}
-  .fp-nom{font-weight:800;font-size:17px;color:var(--gris);margin-bottom:12px}
+  .fp-caja{position:relative;background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border:1px solid rgba(255,255,255,.55);border-radius:24px;width:100%;max-width:300px;padding:24px 18px 16px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.3);animation:fpZoom .22s cubic-bezier(.2,1.3,.5,1)}
+  .fp-x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.7);color:var(--gris);font-size:16px;font-weight:800;cursor:pointer}
+  .fp-foto{width:120px;height:120px;border-radius:50%;object-fit:cover;display:block;margin:4px auto 12px;border:5px solid #fff;box-shadow:0 0 0 3px var(--naranja),0 10px 28px rgba(0,0,0,.22);background:#eee}
+  .fp-nom{font-weight:800;font-size:17px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45);margin-bottom:12px}
   .fp-like{border:0;background:#fdecef;color:#d81b4a;border-radius:999px;padding:10px 18px;font-size:16px;font-weight:800;cursor:pointer;transition:transform .15s}
   .fp-like.on{background:#d81b4a;color:#fff}.fp-like.pop{transform:scale(1.18)}
-  .fp-com{display:flex;gap:6px;margin-top:14px}.fp-com input{flex:1;margin:0;border-radius:999px;padding:10px 14px;font-size:14px}
+  .fp-com{display:flex;gap:6px;margin-top:14px}.fp-com input{flex:1;margin:0;border-radius:999px;padding:10px 14px;font-size:14px;background:rgba(255,255,255,.85);border-color:rgba(255,255,255,.6)}
   .fp-com button{border:0;background:var(--naranja);color:#fff;border-radius:999px;padding:0 14px;font-weight:800;cursor:pointer}
-  .fp-nota{display:block;margin-top:10px;color:var(--suave);font-size:11.5px}
+  .nov-rbtn{border:0;background:none;color:var(--naranja);font-weight:800;font-size:12px;padding:0;cursor:pointer}
+  .nov-resp{display:flex;gap:6px;margin-top:6px}.nov-resp.oculto{display:none}.nov-resp input{flex:1;margin:0;border-radius:999px;padding:8px 12px;font-size:13px}
+  .nov-resp button{border:0;background:var(--naranja);color:#fff;border-radius:999px;padding:0 12px;font-weight:800}
+  .fp-nota{display:block;margin-top:10px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5);font-size:11.5px}
   @keyframes fpIn{from{opacity:0}to{opacity:1}}@keyframes fpZoom{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
   .set-lista{display:flex;flex-direction:column;gap:8px}
   .set-fila{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto auto;text-align:left;border:1px solid var(--linea);background:#fff;border-radius:14px;padding:12px 14px;cursor:pointer;font:inherit;color:var(--gris)}
@@ -367,7 +370,7 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   nav button{flex:1;max-width:160px;background:none;border:0;color:#7a7a7a;font-size:11px;font-weight:800;padding:6px 0;position:relative}
   nav button svg{display:block;margin:0 auto 3px;width:22px;height:22px}
   nav button.on{color:var(--naranja)}
-  nav .punto{position:absolute;top:4px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--rojo)}
+  nav .punto{position:absolute;top:2px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:var(--rojo);color:#fff;font-size:10.5px;font-weight:800;font-style:normal;line-height:17px;text-align:center;box-shadow:0 0 0 2px #fff}
   .cargando{position:fixed;inset:0;background:rgba(250,248,244,.75);display:none;align-items:center;justify-content:center;z-index:20}
   .cargando.on{display:flex}
   /* 🎛️ consolita con faders que suben y bajan mientras se guarda un set (fondo transparente) */
@@ -425,7 +428,7 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
     nav button:hover{background:#f1ede6;color:var(--gris)}
     nav button svg{margin:0;width:19px;height:19px}
     nav button.on{background:#fdf2e7}
-    nav .punto{top:6px;left:auto;right:6px}
+    nav .punto{top:4px;left:auto;right:4px}
     .toast{bottom:24px;left:auto;right:24px;max-width:380px}
     .modal{align-items:center}.modal .caja{border-radius:18px;max-width:460px}
     h2{font-size:26px}
@@ -2187,6 +2190,7 @@ return { PitchShifter: PitchShifter };
       box.querySelectorAll('[data-mat]').forEach(b=>b.onclick=()=>verSubir([r.ministerios[+b.dataset.mat].nombre],'tPanel'));
       activarAudios(box);
       box.querySelectorAll('[data-foto]').forEach(b=>b.onclick=()=>verFotos(r.ministerios[+b.dataset.foto].nombre));
+      fotosPrecargar([...box.querySelectorAll('[data-vf]')].map(b=>b.dataset.vf));
       box.querySelectorAll('[data-vf]').forEach(b=>b.onclick=e=>{ if(e.target.closest('.quitar')) return; const id=b.dataset.vf;
         let p=null; r.ministerios.forEach(m=>(m.coordinadores||[]).concat(m.equipo||[]).forEach(c=>{ if(c.id===id&&!p) p=c; })); if(p) verFotoPersona(p); });
       box.querySelectorAll('[data-prog]').forEach(b=>b.onclick=()=>verFormulario(null,r.ministerios[+b.dataset.prog].nombre));
@@ -2775,6 +2779,10 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     if(p.foto&&/^data:image\//.test(p.foto)) return `<img class="${cls}" src="${esc(p.foto)}" alt="" draggable="false">`;
     return `<i class="${cls}" style="background:${colorDe(n)}">${esc(iniciales(n))}</i>`; }
   // ❤️ ver la foto de un compañero en grande, darle me gusta o dejarle un comentario
+  const fotoMem={}; let fotoPedidas={};
+  function fotosPrecargar(ids){ ids=[...new Set(ids)].filter(i=>!fotoPedidas[i]); if(!ids.length) return; ids.forEach(i=>fotoPedidas[i]=1);
+    llamar('appFotosEquipo',token,ids).then(x=>{ if(!x||!x.ok) { ids.forEach(i=>delete fotoPedidas[i]); return; }
+      Object.keys(x.fotos||{}).forEach(i=>{ fotoMem[i]=x.fotos[i]; if(x.fotos[i].img){ const im=new Image(); im.src=x.fotos[i].img; } }); }).catch(()=>ids.forEach(i=>delete fotoPedidas[i])); }
   function verFotoPersona(p){
     const pop=$('fotoPop'), cont=$('fpCont'), cerrar=()=>pop.classList.remove('on');
     $('fpX').onclick=cerrar; pop.onclick=e=>{ if(e.target===pop) cerrar(); };
@@ -2782,20 +2790,25 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     const corazon=(n,yo)=>`<button class="fp-like${yo?' on':''}" id="fpLike">${yo?'❤️':'🤍'} Me gusta${n?' · '+n:''}</button>`;
     cont.innerHTML=`<img class="fp-foto" id="fpImg" src="${esc(p.foto)}" alt=""><div class="fp-nom">${esc(p.nombre)}</div><div id="fpAcc"><small style="color:var(--suave)">Cargando…</small></div>`;
     pop.classList.add('on');
-    llamar('appFotoVer',token,p.id).then(x=>{ if(!pop.classList.contains('on')) return; if(!x||!x.ok){ $('fpAcc').innerHTML=''; return; }
+    const m=fotoMem[p.id];
+    const listo=x=>{ if(!pop.classList.contains('on')) return; if(!x||!x.ok){ $('fpAcc').innerHTML=''; return; }
       if(x.grande) $('fpImg').src=x.grande;
       if(x.esMio){ $('fpAcc').innerHTML=`<div class="fp-like on" style="display:inline-block">❤️ ${x.likes} me gusta</div><small class="fp-nota">Es tu foto. Los comentarios te llegan a Novedades.</small>`; return; }
       let likes=x.likes, yo=x.yoLike;
-      $('fpAcc').innerHTML=corazon(likes,yo)+`<div class="fp-com"><input id="fpTxt" maxlength="200" placeholder="Escríbele algo bonito…"><button id="fpEnv">➤</button></div><small class="fp-nota">Le llega a ${esc(String(p.nombre).split(' ')[0])} en sus Novedades.</small>`;
+      $('fpAcc').innerHTML=corazon(likes,yo)+`<div class="fp-com"><input id="fpTxt" maxlength="200" placeholder="Escribe algo…"><button id="fpEnv">➤</button></div><small class="fp-nota">Le llega a ${esc(String(p.nombre).split(' ')[0])} en sus Novedades.</small>`;
       const pintarLike=()=>{ const b=$('fpLike'); b.outerHTML=corazon(likes,yo); $('fpLike').onclick=dar; };
       const dar=async()=>{ yo=!yo; likes+=yo?1:-1; pintarLike(); if(yo){ const b=$('fpLike'); b.classList.add('pop'); setTimeout(()=>b.classList.remove('pop'),180); }
-        try{ const y=await llamar('appFotoReaccion',token,{id:p.id}); if(y&&y.ok){ likes=y.likes; yo=y.yoLike; pintarLike(); } else if(y&&y.msg) aviso(y.msg,1); }catch(e){} };
+        if(fotoMem[p.id]){ fotoMem[p.id].likes=likes; fotoMem[p.id].yoLike=yo; }
+        try{ const y=await llamar('appFotoReaccion',token,{id:p.id}); if(y&&y.ok){ likes=y.likes; yo=y.yoLike; pintarLike(); if(fotoMem[p.id]){ fotoMem[p.id].likes=likes; fotoMem[p.id].yoLike=yo; } } else if(y&&y.msg) aviso(y.msg,1); }catch(e){} };
       $('fpLike').onclick=dar;
       const enviar=async()=>{ const t=$('fpTxt').value.trim(); if(!t) return; $('fpEnv').disabled=true;
         try{ const y=await llamar('appFotoReaccion',token,{id:p.id,comentario:t}); if(y&&y.ok){ $('fpTxt').value=''; aviso(y.msg); } else aviso((y&&(y.msg||y.error))||'No se pudo enviar',1); }
         catch(e){ aviso(e.message,1) } finally{ if($('fpEnv')) $('fpEnv').disabled=false; } };
       $('fpEnv').onclick=enviar; $('fpTxt').onkeydown=e=>{ if(e.key==='Enter') enviar(); };
-    }).catch(()=>{ if($('fpAcc')) $('fpAcc').innerHTML=''; });
+    };
+    if(m&&m.img){ listo({ok:true,grande:m.img,likes:m.likes,yoLike:m.yoLike,esMio:m.esMio}); return; }   // ya precargada: sale al instante
+    if(m){ listo({ok:true,likes:m.likes,yoLike:m.yoLike,esMio:m.esMio}); }
+    llamar('appFotoVer',token,p.id).then(x=>{ if(m){ if(x&&x.ok&&x.grande&&pop.classList.contains('on')) $('fpImg').src=x.grande; } else listo(x); }).catch(()=>{ if(!m&&$('fpAcc')) $('fpAcc').innerHTML=''; });
   }
   function recortar(file,lado,calidad){   // recorta al centro en cuadrado y lo achica
     return new Promise((ok,mal)=>{ const url=URL.createObjectURL(file), img=new Image();
@@ -2824,8 +2837,8 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
       try{ const r=await llamar('appFotoQuitar',token); if(!revisar(r))return; perfilListo(r) }catch(e){aviso('Error: '+e.message,true)} finally{cargando(0)} };
     $('pfSalir').onclick=e=>{ cerrar(); $('btnSalir').onclick(e) };
     $('fPerfil').onchange=async()=>{ const f=$('fPerfil').files[0]; if(!f)return; cerrar(); cargando(1);
-      try{ const [grande,mini]=await recortar(f,[512,80],[.85,.8]);
-        const r=await llamar('appFotoPerfil',token,{grande:grande,mini:mini}); if(!revisar(r))return; perfilListo(r) }
+      try{ const [grande,mini,mediana]=await recortar(f,[512,80,360],[.85,.8,.72]);
+        const r=await llamar('appFotoPerfil',token,{grande:grande,mini:mini,mediana:mediana}); if(!revisar(r))return; perfilListo(r) }
       catch(e){aviso('Error: '+e.message,true)} finally{cargando(0)} };
   }
 
@@ -2855,7 +2868,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     const box=$('tNovedades'); const cab='<h2>Novedades</h2><p class="sub">'+(usuario.admin?'Todo lo que los líderes han programado, cambiado o cancelado.':'Lo que tú y los coordinadores de tus ministerios han programado, cambiado o cancelado.')+'</p>';
     box.innerHTML=cab+'<div class="vacio">Cargando…</div>';
     try{ const r=await llamar('appNovedades',token); if(!revisar(r))return;
-      guardar('abVisto_'+usuario.email,new Date().toISOString()); $('puntoNov').classList.add('oculto');
+      guardar('abVisto_'+usuario.email,new Date().toISOString()); $('puntoNov').classList.add('oculto'); $('puntoNov').textContent=''; try{ navigator.clearAppBadge&&navigator.clearAppBadge(); }catch(e){}
       ultNov=r; pintarNov(); return;
     }catch(e){box.innerHTML='<div class="vacio">No se pudo cargar: '+esc(e.message)+'</div>'}
   }
@@ -2868,18 +2881,37 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     const lista=r.novedades.filter(n=>filtroNov==='todo'||(filtroNov==='act')===(n.ministerio===ACT));
     {
       if(!lista.length) html+='<div class="vacio">'+(usuario.admin?'Nada por aquí todavía.':'Aquí aparecerán las reuniones que tú o los coordinadores de tus ministerios programen, cambien o cancelen.')+'</div>';
-      lista.forEach(n=>{ const a=ACC[n.accion]||['var(--gris)','•'];
+      lista.forEach((n,k)=>{ if(n.foto){ html+=novFoto(n,k); return; } const a=ACC[n.accion]||['var(--gris)','•'];
         const quien=n.yo?'Tú':(n.quien||''), act=n.ministerio===ACT;
         html+=`<div class="nov"><div class="ico" style="--c:${a[0]}">${a[1]}</div><div class="col"><div class="txt"><b>${esc(quien)}</b> ${esc(n.accion.toLowerCase())}${act?'':` · <b>${esc(n.ministerio)}</b>`}${n.detalle?'<br>'+esc(n.detalle):''}</div>
           <div class="cuando">${esc(hace(n.cuando))}</div></div></div>`; });
       box.innerHTML=html;
+      box.querySelectorAll('[data-resp]').forEach(b=>b.onclick=()=>{ const c=b.closest('.col').querySelector('.nov-resp'); c.classList.toggle('oculto'); if(!c.classList.contains('oculto')) c.querySelector('input').focus(); });
+      box.querySelectorAll('.nov-resp').forEach(c=>{ const inp=c.querySelector('input'), bt=c.querySelector('button');
+        const env=async()=>{ const t=inp.value.trim(); if(!t) return; bt.disabled=true;
+          try{ const y=await llamar('appFotoResponder',token,{para:c.dataset.para,texto:t}); if(revisar(y)){ aviso(y.msg); inp.value=''; c.classList.add('oculto'); } }catch(e){ aviso(e.message,1) } finally{ bt.disabled=false } };
+        bt.onclick=env; inp.onkeydown=e=>{ if(e.key==='Enter') env(); }; });
       const fb=$('filNov'); if(fb) fb.onclick=e=>{const b=e.target.closest('button'); if(!b)return; filtroNov=b.dataset.f; pintarNov();};
     }
+  }
+  // ❤️ / 💬 notificaciones de las fotos de perfil, escritas según quién las lee
+  function novFoto(n,k){
+    const Q='<b>'+esc(n.quien)+'</b>', P='<b>'+esc(n.para)+'</b>', T=n.texto?' «'+esc(n.texto)+'»':'';
+    let txt;
+    if(n.esPara) txt=n.foto==='like'?'A '+Q+' le gustó tu foto':n.foto==='resp'?Q+' te respondió:'+T:Q+' comentó tu foto:'+T;
+    else if(n.yo) txt=n.foto==='like'?'Te gustó la foto de '+P:n.foto==='resp'?'Le respondiste a '+P+':'+T:'Le comentaste la foto a '+P+':'+T;
+    else txt=n.foto==='like'?'A '+Q+' le gustó la foto de '+P:n.foto==='resp'?Q+' le respondió a '+P+':'+T:Q+' comentó la foto de '+P+':'+T;
+    const puede=n.esPara&&n.foto!=='like';
+    return `<div class="nov"><div class="ico" style="--c:#d81b4a">${n.foto==='like'?'❤️':'💬'}</div><div class="col"><div class="txt">${txt}</div>
+      <div class="cuando">${esc(hace(n.cuando))}${puede?` · <button class="nov-rbtn" data-resp="${k}">Responder</button>`:''}</div>
+      ${puede?`<div class="nov-resp oculto" data-para="${esc(n.deId)}"><input maxlength="200" placeholder="Escribe algo…"><button>➤</button></div>`:''}</div></div>`;
   }
   async function revisarNovedades(){
     try{ const r=await llamar('appNovedades',token); if(!r||!r.ok)return;
       const visto=leer('abVisto_'+usuario.email)||'';
-      $('puntoNov').classList.toggle('oculto',!r.novedades.some(n=>new Date(n.cuando)>new Date(visto||0)&&!n.yo&&n.accion!=='Abrió la app'));
+      const n=r.novedades.filter(n=>new Date(n.cuando)>new Date(visto||0)&&!n.yo&&n.accion!=='Abrió la app').length;   // 🔴 cuántas sin leer
+      $('puntoNov').textContent=n>99?'99+':String(n); $('puntoNov').classList.toggle('oculto',!n);
+      try{ if(navigator.setAppBadge){ n?navigator.setAppBadge(n):navigator.clearAppBadge(); } }catch(e){}
     }catch(e){}
   }
 
