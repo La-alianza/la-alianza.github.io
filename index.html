@@ -2869,7 +2869,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     const box=$('tNovedades'); const cab='<h2>Novedades</h2><p class="sub">'+(usuario.admin?'Todo lo que los líderes han programado, cambiado o cancelado.':'Lo que tú y los coordinadores de tus ministerios han programado, cambiado o cancelado.')+'</p>';
     box.innerHTML=cab+'<div class="vacio">Cargando…</div>';
     try{ const r=await llamar('appNovedades',token); if(!revisar(r))return;
-      guardar('abVisto_'+usuario.email,new Date().toISOString()); $('puntoNov').classList.add('oculto'); $('puntoNov').textContent=''; try{ navigator.clearAppBadge&&navigator.clearAppBadge(); }catch(e){}
+      guardar('abVisto_'+usuario.email,new Date().toISOString()); $('puntoNov').classList.add('oculto'); $('puntoNov').textContent=''; try{ navigator.clearAppBadge&&navigator.clearAppBadge(); }catch(e){} badgeGuardar(0);
       ultNov=r; pintarNov(); return;
     }catch(e){box.innerHTML='<div class="vacio">No se pudo cargar: '+esc(e.message)+'</div>'}
   }
@@ -2882,14 +2882,17 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     const lista=r.novedades.filter(n=>filtroNov==='todo'||(filtroNov==='act')===(n.ministerio===ACT));
     {
       if(!lista.length) html+='<div class="vacio">'+(usuario.admin?'Nada por aquí todavía.':'Aquí aparecerán las reuniones que tú o los coordinadores de tus ministerios programen, cambien o cancelen.')+'</div>';
-      lista.forEach((n,k)=>{ if(n.foto){ html+=novFoto(n,k); return; } const a=ACC[n.accion]||['var(--gris)','•'];
+      lista.forEach((n,k)=>{ if(n.foto){ html+=novFoto(n,k); return; }
+        if(n.set){ html+=`<div class="nov"><div class="ico" style="--c:#2f5d8a">🎧</div><div class="col"><div class="txt">${n.esPara?'<b>'+esc(n.quien)+'</b> te añadió al repertorio del '+esc(n.texto):'<b>'+esc(n.quien)+'</b> añadió a <b>'+esc(n.para)+'</b> al repertorio del '+esc(n.texto)}</div>
+          <div class="cuando">${esc(hace(n.cuando))}${n.esPara?' · <button class="nov-rbtn" data-irset="1">Escuchar el repertorio</button>':''}</div></div></div>`; return; } const a=ACC[n.accion]||['var(--gris)','•'];
         const quien=n.yo?'Tú':(n.quien||''), act=n.ministerio===ACT;
         html+=`<div class="nov"><div class="ico" style="--c:${a[0]}">${a[1]}</div><div class="col"><div class="txt"><b>${esc(quien)}</b> ${esc(n.accion.toLowerCase())}${act?'':` · <b>${esc(n.ministerio)}</b>`}${n.detalle?'<br>'+esc(n.detalle):''}</div>
           <div class="cuando">${esc(hace(n.cuando))}</div></div></div>`; });
-      if('setAppBadge' in navigator&&window.Notification&&Notification.permission==='default')
-        html=html.replace('</p>','</p><button class="boton sec" id="novIcono" style="margin:0 0 10px">🔴 Ver el número de novedades en el ícono de la app</button>');
+      html=html.replace('</p>','</p>'+pushBoton());
       box.innerHTML=html;
-      if($('novIcono')) $('novIcono').onclick=async()=>{ try{ const p=await Notification.requestPermission(); aviso(p==='granted'?'Listo: verás el número en el ícono de la app.':'Sin permiso no se puede mostrar el número en el ícono.',p!=='granted'); }catch(e){} pintarNov(); };
+      if($('pushOn')) $('pushOn').onclick=()=>activarPush();
+      if($('pushOff')) $('pushOff').onclick=()=>desactivarPush();
+      box.querySelectorAll('[data-irset]').forEach(b=>b.onclick=()=>verSets('tNovedades'));
       box.querySelectorAll('[data-resp]').forEach(b=>b.onclick=()=>{ const c=b.closest('.col').querySelector('.nov-resp'); c.classList.toggle('oculto'); if(!c.classList.contains('oculto')) c.querySelector('input').focus(); });
       box.querySelectorAll('.nov-resp').forEach(c=>{ const inp=c.querySelector('input'), bt=c.querySelector('button');
         const env=async()=>{ const t=inp.value.trim(); if(!t) return; bt.disabled=true;
@@ -2898,6 +2901,41 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
       const fb=$('filNov'); if(fb) fb.onclick=e=>{const b=e.target.closest('button'); if(!b)return; filtroNov=b.dataset.f; pintarNov();};
     }
   }
+  // 🔔 notificaciones al celular (Firebase Cloud Messaging). Los datos de FB_CONFIG no son secretos.
+  const FB_CONFIG={apiKey:'AIzaSyDJe1ct_f3BhooadPZy63sKLKkvk_MXg1I',authDomain:'app-alianza-buenavista.firebaseapp.com',projectId:'app-alianza-buenavista',storageBucket:'app-alianza-buenavista.firebasestorage.app',messagingSenderId:'536588843573',appId:'1:536588843573:web:1d6556fcbfc13c89f74f7c'}, FB_VAPID='BH6BU6Vv7FmXHsFtAJ5yIc_3X3-XbAPI04Szqn_WyYqATyAmjjrLThtkOAjAsmNz3tejhCv6U-fprVHD07QkW0Q';
+  const pushListo=()=>!!(FB_CONFIG.apiKey&&FB_VAPID), esIOS=/iPhone|iPad|iPod/.test(navigator.userAgent),
+    instalada=()=>!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)),
+    pushPuede=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+  function pushBoton(){
+    if(!pushListo()) return '';
+    if(esIOS&&!instalada()) return '<p class="sub" style="font-size:12.5px;margin:-4px 0 10px">🔔 Para recibir notificaciones, instala la app: en Safari toca <b>Compartir → Agregar a inicio</b> y ábrela desde el ícono.</p>';
+    if(!pushPuede()) return '';
+    const on=Notification.permission==='granted'&&leer('abPushTok');
+    if(Notification.permission==='denied'&&!on) return '<p class="sub" style="font-size:12.5px;margin:-4px 0 10px">🔕 Las notificaciones están bloqueadas para esta app. Actívalas en <b>Ajustes → Notificaciones</b>.</p>';
+    return on?'<button class="boton sec" id="pushOff" style="margin:0 0 10px">🔕 Desactivar notificaciones</button>'
+             :'<button class="boton" id="pushOn" style="margin:0 0 10px;background:var(--naranja)">🔔 Activar notificaciones</button><p class="sub" style="font-size:12px;margin:-4px 0 10px">Te avisamos de anuncios, reuniones de tu ministerio y comentarios a tu foto. Nunca entre las 9 p. m. y las 8 a. m.</p>';
+  }
+  let fbCargado=null;
+  function cargarFirebase(){ if(fbCargado) return fbCargado;
+    const js=src=>new Promise((ok,mal)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>mal(new Error('No cargó Firebase')); document.head.appendChild(s); });
+    return fbCargado=js('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js').then(()=>js('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js'))
+      .then(()=>{ if(!firebase.apps.length) firebase.initializeApp(FB_CONFIG); return firebase.messaging(); }); }
+  async function activarPush(){
+    let p; try{ p=await Notification.requestPermission(); }catch(e){ p='denied'; }   // tiene que ser lo primero (justo al tocar el botón)
+    if(p!=='granted'){ aviso('Sin permiso no se pueden enviar notificaciones. Puedes activarlo luego en Ajustes.',1); pintarNov(); return; }
+    cargando(1);
+    try{ const msg=await cargarFirebase(), reg=await navigator.serviceWorker.ready;
+      const fcm=await msg.getToken({vapidKey:FB_VAPID,serviceWorkerRegistration:reg}); if(!fcm) throw new Error('No se obtuvo el permiso del celular');
+      const r=await llamar('appPushRegistrar',token,{fcm,equipo:(esIOS?'iPhone':/Android/.test(navigator.userAgent)?'Android':'Computador')+(instalada()?' (app)':'')});
+      if(!revisar(r)) return; guardar('abPushTok',fcm); aviso(r.msg); }
+    catch(e){ aviso('No se pudo activar: '+e.message,1); } finally{ cargando(0); pintarNov(); }
+  }
+  async function desactivarPush(){ cargando(1);
+    try{ const fcm=leer('abPushTok'); try{ const msg=await cargarFirebase(); await msg.deleteToken(); }catch(e){}
+      const r=await llamar('appPushQuitar',token,fcm); if(r&&r.ok) aviso(r.msg); try{localStorage.removeItem('abPushTok')}catch(e){} }
+    catch(e){ aviso(e.message,1); } finally{ cargando(0); pintarNov(); } }
+  function badgeGuardar(n){ try{ caches.open('alianza-badge').then(c=>c.put('n',new Response(String(n)))); }catch(e){} }
+
   // ❤️ / 💬 notificaciones de las fotos de perfil, escritas según quién las lee
   function novFoto(n,k){
     const Q='<b>'+esc(n.quien)+'</b>', P='<b>'+esc(n.para)+'</b>', T=n.texto?' «'+esc(n.texto)+'»':'';
@@ -2915,7 +2953,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
       const visto=leer('abVisto_'+usuario.email)||'';
       const n=r.novedades.filter(n=>new Date(n.cuando)>new Date(visto||0)&&!n.yo&&n.accion!=='Abrió la app').length;   // 🔴 cuántas sin leer
       $('puntoNov').textContent=n>99?'99+':String(n); $('puntoNov').classList.toggle('oculto',!n);
-      try{ if(navigator.setAppBadge){ n?navigator.setAppBadge(n):navigator.clearAppBadge(); } }catch(e){}
+      try{ if(navigator.setAppBadge){ n?navigator.setAppBadge(n):navigator.clearAppBadge(); } }catch(e){} badgeGuardar(n);
     }catch(e){}
   }
 
