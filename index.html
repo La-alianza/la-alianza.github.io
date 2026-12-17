@@ -2817,9 +2817,9 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
         if(fotoMem[p.id]){ fotoMem[p.id].likes=likes; fotoMem[p.id].yoLike=yo; }
         try{ const y=await llamar('appFotoReaccion',token,{id:p.id}); if(y&&y.ok){ likes=y.likes; yo=y.yoLike; pintarLike(); if(fotoMem[p.id]){ fotoMem[p.id].likes=likes; fotoMem[p.id].yoLike=yo; } } else if(y&&y.msg) aviso(y.msg,1); }catch(e){} };
       $('fpLike').onclick=dar;
-      const enviar=async()=>{ const t=$('fpTxt').value.trim(); if(!t) return; $('fpEnv').disabled=true;
-        try{ const y=await llamar('appFotoReaccion',token,{id:p.id,comentario:t}); if(y&&y.ok){ $('fpTxt').value=''; aviso(y.msg); } else aviso((y&&(y.msg||y.error))||'No se pudo enviar',1); }
-        catch(e){ aviso(e.message,1) } finally{ if($('fpEnv')) $('fpEnv').disabled=false; } };
+      const enviar=()=>{ const t=$('fpTxt').value.trim(); if(!t) return; $('fpTxt').value=''; aviso('Comentario enviado 💬');   // ⚡ no espera al servidor
+        llamar('appFotoReaccion',token,{id:p.id,comentario:t}).then(y=>{ if(!y||!y.ok) aviso('No se pudo enviar el comentario: '+((y&&y.msg)||'intenta de nuevo'),1); })
+          .catch(()=>aviso('No se pudo enviar el comentario. Revisa tu internet.',1)); };
       $('fpEnv').onclick=enviar; $('fpTxt').onkeydown=e=>{ if(e.key==='Enter') enviar(); };
     };
     if(m&&m.img){ listo({ok:true,grande:m.img,likes:m.likes,yoLike:m.yoLike,esMio:m.esMio}); return; }   // ya precargada: sale al instante
@@ -2882,11 +2882,12 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     if(s<7*86400){const n=Math.round(s/86400);return n<=1?'Ayer':'Hace '+n+' días'} return d.getDate()+' de '+MESES[d.getMonth()]; }
   async function verNovedades(){
     const box=$('tNovedades'); const cab='<h2>Novedades</h2><p class="sub">'+(usuario.admin?'Todo lo que los líderes han programado, cambiado o cancelado.':'Lo que tú y los coordinadores de tus ministerios han programado, cambiado o cancelado.')+'</p>';
-    box.innerHTML=cab+'<div class="vacio">Cargando…</div>';
-    try{ const r=await llamar('appNovedades',token); if(!revisar(r))return;
+    const guardadas=leerJ('c_nov_'+usuario.email);   // ⚡ se muestran al instante las últimas guardadas y se actualizan por detrás
+    if(guardadas&&guardadas.ok){ ultNov=guardadas; pintarNov(); } else box.innerHTML=cab+'<div class="vacio">Cargando…</div>';
+    try{ const r=await llamar('appNovedades',token); if(!revisar(r))return; guardarJ('c_nov_'+usuario.email,r);
       guardar('abVisto_'+usuario.email,new Date().toISOString()); $('puntoNov').classList.add('oculto'); $('puntoNov').textContent=''; try{ navigator.clearAppBadge&&navigator.clearAppBadge(); }catch(e){} badgeGuardar(0);
       ultNov=r; pintarNov(); return;
-    }catch(e){box.innerHTML='<div class="vacio">No se pudo cargar: '+esc(e.message)+'</div>'}
+    }catch(e){ if(!guardadas) box.innerHTML='<div class="vacio">No se pudo cargar: '+esc(e.message)+'</div>' }
   }
   function pintarNov(){
     const box=$('tNovedades'), r=ultNov; if(!r) return;
@@ -2910,8 +2911,9 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
       box.querySelectorAll('[data-irset]').forEach(b=>b.onclick=()=>verSets('tNovedades'));
       box.querySelectorAll('[data-resp]').forEach(b=>b.onclick=()=>{ const c=b.closest('.col').querySelector('.nov-resp'); c.classList.toggle('oculto'); if(!c.classList.contains('oculto')) c.querySelector('input').focus(); });
       box.querySelectorAll('.nov-resp').forEach(c=>{ const inp=c.querySelector('input'), bt=c.querySelector('button');
-        const env=async()=>{ const t=inp.value.trim(); if(!t) return; bt.disabled=true;
-          try{ const y=await llamar('appFotoResponder',token,{para:c.dataset.para,texto:t}); if(revisar(y)){ aviso(y.msg); inp.value=''; c.classList.add('oculto'); } }catch(e){ aviso(e.message,1) } finally{ bt.disabled=false } };
+        const env=()=>{ const t=inp.value.trim(); if(!t) return; inp.value=''; c.classList.add('oculto'); aviso('Respuesta enviada 💬');   // ⚡ no espera al servidor
+          llamar('appFotoResponder',token,{para:c.dataset.para,texto:t}).then(y=>{ if(!y||!y.ok) aviso('No se pudo enviar la respuesta: '+((y&&y.msg)||'intenta de nuevo'),1); })
+            .catch(()=>aviso('No se pudo enviar la respuesta. Revisa tu internet.',1)); };
         bt.onclick=env; inp.onkeydown=e=>{ if(e.key==='Enter') env(); }; });
       const fb=$('filNov'); if(fb) fb.onclick=e=>{const b=e.target.closest('button'); if(!b)return; filtroNov=b.dataset.f; pintarNov();};
     }
@@ -2928,7 +2930,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     const on=Notification.permission==='granted'&&leer('abPushTok');
     if(Notification.permission==='denied'&&!on) return '<p class="sub" style="font-size:12.5px;margin:-4px 0 10px">🔕 Las notificaciones están bloqueadas para esta app. Actívalas en <b>Ajustes → Notificaciones</b>.</p>';
     return on?'<button class="boton sec" id="pushOff" style="margin:0 0 10px">🔕 Desactivar notificaciones</button>'
-             :'<button class="boton" id="pushOn" style="margin:0 0 10px;background:var(--naranja)">🔔 Activar notificaciones</button><p class="sub" style="font-size:12px;margin:-4px 0 10px">Te avisamos de anuncios, reuniones de tu ministerio y comentarios a tu foto. Nunca entre las 9 p. m. y las 8 a. m.</p>';
+             :'<button class="boton" id="pushOn" style="margin:0 0 10px;background:var(--naranja)">🔔 Activar notificaciones</button><p class="sub" style="font-size:12px;margin:-4px 0 10px">Te avisamos de anuncios, reuniones de tu ministerio, comentarios, mensajes, novedades y más. Nunca entre las 9 p. m. y las 8 a. m.</p>';
   }
   let fbCargado=null;
   function cargarFirebase(){ if(fbCargado) return fbCargado;
@@ -2966,7 +2968,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
       ${puede?`<div class="nov-resp oculto" data-para="${esc(n.deId)}"><input maxlength="200" placeholder="Escribe algo…"><button>➤</button></div>`:''}</div></div>`;
   }
   async function revisarNovedades(){
-    try{ const r=await llamar('appNovedades',token); if(!r||!r.ok)return;
+    try{ const r=await llamar('appNovedades',token); if(!r||!r.ok)return; guardarJ('c_nov_'+usuario.email,r);
       const visto=leer('abVisto_'+usuario.email)||'';
       const n=r.novedades.filter(n=>new Date(n.cuando)>new Date(visto||0)&&!n.yo&&n.accion!=='Abrió la app').length;   // 🔴 cuántas sin leer
       $('puntoNov').textContent=n>99?'99+':String(n); $('puntoNov').classList.toggle('oculto',!n);
