@@ -318,6 +318,10 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   .fp-like.on{background:#d81b4a;color:#fff}.fp-like.pop{transform:scale(1.18)}
   .fp-com{display:flex;gap:6px;margin-top:14px}.fp-com input{flex:1;margin:0;border-radius:999px;padding:10px 14px;font-size:14px;background:rgba(255,255,255,.85);border-color:rgba(255,255,255,.6)}
   .fp-com button{border:0;background:var(--naranja);color:#fff;border-radius:999px;padding:0 14px;font-weight:800;cursor:pointer}
+  .nuevos-hoy{border:2px solid #e0a800;background:#fff8e1;border-radius:16px;padding:12px 14px;margin:12px 0}.nuevos-hoy h3{margin:0 0 4px}
+  .nh-f{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border-radius:12px;padding:8px 10px;margin-top:6px}
+  .nh-f b{font-size:14px}.nh-f small{display:block;color:var(--suave);font-size:12px}
+  .nh-f button{border:0;background:var(--naranja);color:#fff;border-radius:999px;padding:7px 12px;font-weight:800;cursor:pointer;white-space:nowrap}
   .ses-lista{display:flex;flex-direction:column;gap:6px}.ses-f{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--linea);border-radius:12px;padding:8px 10px;background:#fff}
   .ses-f b{font-size:14px}.ses-f small{display:block;color:var(--suave);font-size:12px}.ses-f .ses-tu{display:inline;color:var(--verde,#2e7d32);font-weight:800}
   .ses-f button{border:1px solid var(--linea);background:#fff;border-radius:999px;padding:6px 12px;font-weight:800;color:var(--gris);cursor:pointer}.ses-f button.rojo{background:var(--rojo);color:#fff;border-color:var(--rojo)}
@@ -2642,7 +2646,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     h+=`<div class="agint-form oculto" id="asNvBox" style="display:flex;gap:8px;margin-bottom:8px"><input id="asNvN" class="as-busca" style="margin:0" placeholder="${ni?'Nombre del niño o niña nuevo':'Nombre de la persona nueva'}" autocomplete="off"><button class="boton" id="asNvOk" style="width:auto;margin:0;padding:0 16px">Agregar</button></div>`;
     h+='<div class="as-lista" id="asLista"></div>';
     h+=`<div class="as-barra"><button class="boton sec" id="asNuevo">+ Nuevo</button>
-      ${ni||AS.tipo==='jovenes'?'':`<label>NIÑOS<input id="asNinos" type="number" inputmode="numeric" min="0" value="${AS.reg&&AS.reg.ninos!==''&&AS.reg?esc(String(AS.reg.ninos)):''}" placeholder="0"></label>`}
+      ${ni||AS.tipo==='jovenes'?'':`<label>NIÑOS EN EL AUDITORIO <small style="font-weight:600;color:var(--suave)">(con sus papás, no en escuela dominical)</small><input id="asNinos" type="number" inputmode="numeric" min="0" value="${AS.reg&&AS.reg.ninos!==''&&AS.reg?esc(String(AS.reg.ninos)):''}" placeholder="0"></label>`}
       <button class="boton" id="asGuardar">Guardar (<span id="asCuenta">0</span>)</button></div>`;
     box.innerHTML=h; enlazarAsisCab(); pintarLista();
     $('asQ').oninput=()=>{ AS.q=$('asQ').value; pintarLista() };
@@ -2730,15 +2734,19 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
         <tr><td>Asistencia semanal promedio (últimas 4 semanas, personas únicas, con niños)</td><td><b>${st.asistenciaPromedio||0}</b></td></tr>
         <tr><td>Grupos de vida con personas asignadas</td><td><b>${st.gruposDeVida||0}</b></td></tr>
         <tr><td>Personas con hoja de vida</td><td><b>${st.conHojaDeVida||0}</b></td></tr></table></details>`;
+    const NH=r.nuevosHoy||[];
+    if(NH.length) h+=`<div class="nuevos-hoy"><h3>🙋 Nuevos de hoy (${NH.length})</h3><p class="sub" style="margin:0 0 8px">Vinieron por primera vez esta semana. Al final del servicio invítalos a quedarse: refrigerio, kit de bienvenida y su ficha.</p>
+      ${NH.map(p=>`<div class="nh-f"><div><b>${esc(p.n)}</b><small>${p.ficha?'✅ Ficha llena'+(p.tel?' · '+esc(p.tel):''):'Falta la ficha'}</small></div>${p.ficha?'':`<button data-nh="${esc(p.n)}">📝 Llenar ficha</button>`}</div>`).join('')}</div>`;
     if(r.totales&&r.totales.length){ h+=`<h3>Asistencia por semana</h3><div class="tabla-sem"><table class="seg-tab"><tr><th>Semana</th><th>7:00</th><th>10:30</th><th>10:30<br>sin rep.</th><th>Jueves</th><th>Niños</th><th>Total<br>únicos</th></tr>`+
-      r.totales.map(t=>`<tr><td><b>${fCorta(t.domingo)}</b>${r.admin&&t.quien?`<br><small style="color:var(--suave)">${esc(t.quien)}</small>`:''}</td><td>${t.a7||0}</td><td>${t.a10||0}</td><td>${t.a10solo||0}</td><td>${t.jov||0}</td><td>${t.ninos||0}${t.ninosConteo?'*':''}</td><td><b>${t.unicos||0}</b></td></tr>`).join('')+
-      `</table></div><div class="as-info">«10:30 sin rep.» no cuenta a quien ya vino a las 7:00. «Total únicos» = personas distintas en la semana (7:00, 10:30 y jueves), cada una una sola vez, más los niños.${r.totales.some(t=>t.ninosConteo)?' * Niños por conteo general.':''}</div>`; }
+      r.totales.map(t=>`<tr><td><b>${fCorta(t.domingo)}</b>${r.admin&&t.quien?`<br><small style="color:var(--suave)">${esc(t.quien)}</small>`:''}</td><td>${t.a7||0}</td><td>${t.a10||0}</td><td>${t.a10solo||0}</td><td>${t.jov||0}</td><td>${t.ninos||0}${t.ninosEsc&&t.ninosAud?`<br><small style="color:var(--suave)">${t.ninosEsc} esc. + ${t.ninosAud} aud.</small>`:''}</td><td><b>${t.unicos||0}</b></td></tr>`).join('')+
+      `</table></div><div class="as-info">«10:30 sin rep.» no cuenta a quien ya vino a las 7:00. «Total únicos» = personas distintas en la semana (7:00, 10:30 y jueves), cada una una sola vez, más los niños: los de la escuela dominical (lista por salón) + los que están en el auditorio con sus papás (el número que escribe quien toma la asistencia).</div>`; }
     h+=`<div class="chips" id="segTabs">
         ${(r.porPerder||[]).length?`<button data-t="porPerder">⚠️ Por perder membresía (${r.porPerder.length})</button>`:''}<button data-t="noVuelto" class="on">🔴 No han vuelto (${al['NO HA VUELTO']||r.noVuelto.length})</button><button data-t="pedirHV">🟠 Pedir HV (${al['PEDIR HOJA DE VIDA']||(r.pedirHV||[]).length})</button>
         <button data-t="nuevos">🟡 Nuevos (${r.nuevos.length})</button><button data-t="sinGrupo">🟢 Sin grupo de vida (${r.sinGrupo.length})</button><button data-t="buscar">🔎 Buscar</button></div>
       ${!r.formulario&&r.admin?'<div class="as-info">Para el botón «Pedir hoja de vida» por WhatsApp, pon el enlace del formulario en HV_FORMULARIO_URL (Servidor.gs).</div>':''}
       <datalist id="dlGrupos">${(r.grupos||[]).map(g=>`<option value="${esc(g)}">`).join('')}</datalist><div id="segLista"></div>`;
     box.innerHTML=h;
+    box.querySelectorAll('[data-nh]').forEach(b=>b.onclick=()=>verFicha(b.dataset.nh));
     if($('cSync')) $('cSync').onclick=async e=>{ e.preventDefault(); cargando(1); aviso('Actualizando la base… puede tardar 1–2 minutos');
       try{ const x=await llamar('appCentral',token,{sync:1}); if(revisar(x)){ guardarJ('c_central',x); TODOS=null; pintarCentral(x,false); aviso('Base general al día ✓') } }
       catch(er){ aviso('Sigue actualizando en segundo plano; vuelve a abrir en un rato',true) } finally{cargando(0)} };
@@ -2766,8 +2774,8 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     pintar();
   }
 
-  function verFicha(){
-    const box=$('tAsis'); pestana('tAsis'); window.scrollTo(0,0);
+  function verFicha(nombre){
+    const box=$('tAsis'); pestana('tAsis'); window.scrollTo(0,0); const desdeCentral=!!nombre;
     box.innerHTML=`<h2>📝 Ficha de persona nueva</h2><p class="sub">Estos datos solo los ven Consolidación y el administrador. Si la persona no está en la lista de asistencia, se agrega.</p>
       <div class="ficha">
       <label>NOMBRE COMPLETO *</label><input id="fiN" autocomplete="off">
@@ -2780,10 +2788,11 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
       <label class="si"><input type="checkbox" id="fiG"> Quiere estar en un grupo de vida</label>
       <label>PETICIÓN DE ORACIÓN</label><textarea id="fiP" rows="3"></textarea>
       <button class="boton" id="fiOk" style="margin-top:14px">Guardar ficha</button><button class="boton sec" id="fiVolver">Volver</button></div>`;
-    $('fiVolver').onclick=()=>pestana('tPanel');
+    if(nombre) $('fiN').value=nombre;
+    $('fiVolver').onclick=()=>desdeCentral?verSeguimiento():pestana('tPanel');
     $('fiOk').onclick=async()=>{ const f={nombre:$('fiN').value,tel:$('fiT').value,barrio:$('fiB').value,nac:$('fiNac').value,como:$('fiC').value,invito:$('fiI').value,iglesia:$('fiIg').value,grupo:$('fiG').checked,peticion:$('fiP').value};
       if(!f.nombre.trim()){aviso('Escribe el nombre',true);return} cargando(1);
-      try{ const r=await llamar('appFichaNuevo',token,f); if(!revisar(r))return; aviso(r.msg); verFicha() }catch(e){aviso('Error: '+e.message,true)} finally{cargando(0)} };
+      try{ const r=await llamar('appFichaNuevo',token,f); if(!revisar(r))return; aviso(r.msg); try{localStorage.removeItem('c_central')}catch(e){} desdeCentral?verSeguimiento():verFicha() }catch(e){aviso('Error: '+e.message,true)} finally{cargando(0)} };
   }
 
   // ---------- foto de perfil (voluntaria). Si no hay foto: círculo de color con las iniciales
