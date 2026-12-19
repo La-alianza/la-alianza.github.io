@@ -2028,7 +2028,7 @@ return { PitchShifter: PitchShifter };
       s.canciones.map((c,i)=>c.vivo?`<div class="set-f"><span class="n">${i+1}</span><div class="col"><b>🎚 ${esc(c.titulo)}</b><span>Click y pad · ${esc(c.tono)} · ${esc(c.bpm)} BPM · ${esc(c.min)} min</span></div></div>`:`<div class="set-f"><span class="n">${i+1}</span><div class="col"><b>${esc(c.titulo)}</b><span>${esc([c.st?c.tonoOrig+' → '+c.tono:c.tono,c.bpm?c.bpm+' BPM':''].filter(Boolean).join(' · '))}${c.st&&c.pre?' · la premezcla está en el tono original':''}${c.off&&c.off.length?'<br>🔇 En mute: '+esc(c.off.join(', ')):''}</span>
         ${c.pre?(setAudios[c.pre]?`<audio controls src="${setAudios[c.pre]}"></audio>`:`<button class="oir" data-oir="${esc(c.pre)}">▶ Escuchar premezcla${c.st?' (tono original)':''}</button>`)+(c.st?`<div data-trc><button class="oir" data-tr="${esc(c.pre)}" data-st="${c.st}" style="background:#2f5d8a">🎚 Escuchar en ${esc(c.tono)} (${c.st>0?'+':''}${c.st})</button></div>`:''):'<span><br>Sin premezcla todavía</span>'}</div></div>`).join('')+
       (s.musicos&&s.musicos.length?`<small style="display:block;margin-top:6px">🎸 Músicos: ${esc(s.musicos.join(', '))}</small>`:'')+
-      (r.coord&&s.rpp?`<a class="boton-mini" style="display:block;text-align:center;text-decoration:none" target="_blank" href="https://drive.google.com/uc?export=download&id=${esc(s.rpp)}">⬇️ Descargar el .RPP</a>
+      (usuario.admin&&s.rpp?`<a class="boton-mini" style="display:block;text-align:center;text-decoration:none" target="_blank" href="https://drive.google.com/uc?export=download&id=${esc(s.rpp)}">⬇️ Descargar el .RPP</a>
         ${s.als?`<a class="boton-mini" style="display:block;text-align:center;text-decoration:none;background:#2f5d8a;margin-top:6px" target="_blank" href="https://drive.google.com/uc?export=download&id=${esc(s.als)}">⬇️ Descargar para Ableton (.als)</a>`:''}
         <button class="boton sec" data-borrar="${esc(s.id)}" style="margin-top:8px;color:#a1281c">🗑 Eliminar este set</button>`:'')+'</div>';
     let h;
@@ -2717,12 +2717,12 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     'ASISTENTE':'Lleva 3 meses o más y sigue viniendo, pero todavía no es miembro: no está bautizado, o está bautizado pero aún no cumple 6 meses en la iglesia. (No bautizados con más de 6 meses que no vinieron los últimos 3 domingos son Visita.)',
     'NUEVO':'Su primera asistencia fue hace menos de 3 meses (bautizado o no; si ya sirve, es Miembro oficial). Al cumplir 3 meses pasa a Asistente.',
     'VISITA':'No está bautizado, lleva más de 6 meses en la iglesia y no vino ninguno de los últimos 3 domingos (si pasa 3 meses sin venir, pasa a Ausente).',
-    'AUSENTE':'Su última asistencia fue hace más de 3 meses (sin importar si es bautizado o sirve).',
+    'AUSENTE':'Su última asistencia fue hace más de 3 meses y menos de 1 año (sin importar si es bautizado o sirve). Pasado 1 año, queda en Deserción.',
     'SIN ASISTENCIA REGISTRADA':'Está en la Base general (por el formulario, tu base anterior o los equipos) pero no tiene ninguna asistencia marcada.',
-    'TRASLADO':'Escrito a mano en la columna SITUACIÓN de la Base general. Manda sobre todo lo demás.',
-    'DESERCIÓN':'Escrito a mano en la columna SITUACIÓN de la Base general. Manda sobre todo lo demás.',
+    'TRASLADO':'Escrito a mano en la columna SITUACIÓN de la Base general. Si vuelve a venir, deja de contar como traslado.',
+    'DESERCIÓN':'Lleva más de 1 año sin venir (o lo escribiste a mano en SITUACIÓN y no ha vuelto en los últimos 3 meses).',
     'FALLECIDO':'Escrito a mano en la columna SITUACIÓN de la Base general. Manda sobre todo lo demás.'};
-  const EST_DESC={'MIEMBRO OFICIAL':'Bautizado y sirve en un ministerio','MIEMBRO ASISTENTE':'Bautizado, no sirve, viene hace más de 6 meses','ASISTENTE':'No bautizado, lleva 3+ meses y sigue viniendo','NUEVO':'Vino por primera vez hace menos de 3 meses','VISITA':'Más de 6 meses en la iglesia y no vino los últimos 3 domingos','AUSENTE':'Más de 3 meses sin venir','SIN ASISTENCIA REGISTRADA':'Está en la base pero nunca se ha marcado','TRASLADO':'Se fue a otra iglesia o ciudad (a mano)','DESERCIÓN':'Dejó la iglesia (a mano)','FALLECIDO':'Falleció (a mano)'};
+  const EST_DESC={'MIEMBRO OFICIAL':'Bautizado y sirve en un ministerio','MIEMBRO ASISTENTE':'Bautizado, no sirve, viene hace más de 6 meses','ASISTENTE':'No bautizado, lleva 3+ meses y sigue viniendo','NUEVO':'Vino por primera vez hace menos de 3 meses','VISITA':'Más de 6 meses en la iglesia y no vino los últimos 3 domingos','AUSENTE':'Entre 3 meses y 1 año sin venir','SIN ASISTENCIA REGISTRADA':'Está en la base pero nunca se ha marcado','TRASLADO':'Se fue a otra iglesia o ciudad (a mano)','DESERCIÓN':'Más de 1 año sin venir','FALLECIDO':'Falleció (a mano)'};
   const EST_ORD=['MIEMBRO OFICIAL','MIEMBRO ASISTENTE','ASISTENTE','NUEVO','VISITA','AUSENTE','SIN ASISTENCIA REGISTRADA','TRASLADO','DESERCIÓN','FALLECIDO'];
   async function verSeguimiento(sync){
     const box=$('tAsis'); pestana('tAsis'); window.scrollTo(0,0);
