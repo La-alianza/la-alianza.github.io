@@ -322,6 +322,7 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   .nh-f{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border-radius:12px;padding:8px 10px;margin-top:6px}
   .nh-f b{font-size:14px}.nh-f small{display:block;color:var(--suave);font-size:12px}
   .nh-f button{border:0;background:var(--naranja);color:#fff;border-radius:999px;padding:7px 12px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .sel-gv{flex:1 1 180px;min-width:160px;border:1px solid var(--linea);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;background:#fff}
   .ses-lista{display:flex;flex-direction:column;gap:6px}.ses-f{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--linea);border-radius:12px;padding:8px 10px;background:#fff}
   .ses-f b{font-size:14px}.ses-f small{display:block;color:var(--suave);font-size:12px}.ses-f .ses-tu{display:inline;color:var(--verde,#2e7d32);font-weight:800}
   .ses-f button{border:1px solid var(--linea);background:#fff;border-radius:999px;padding:6px 12px;font-weight:800;color:var(--gris);cursor:pointer}.ses-f button.rojo{background:var(--rojo);color:#fff;border-color:var(--rojo)}
@@ -2690,7 +2691,17 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
   }
 
   const EST_COL={'MIEMBRO OFICIAL':'#5b8c2a','MIEMBRO ASISTENTE':'#2f6aa3','ASISTENTE':'#7a5c99','NUEVO':'#d39b0b','VISITA':'#999','AUSENTE':'#777','SIN ASISTENCIA REGISTRADA':'#c55a11','TRASLADO':'#999','FALLECIDO':'#999','DESERCIÓN':'#999'};
-  const EST_DESC={'MIEMBRO OFICIAL':'Bautizado y sirve en un ministerio','MIEMBRO ASISTENTE':'Bautizado, aún no sirve','ASISTENTE':'Viene seguido (3+ veces en 12 sem.), no bautizado','NUEVO':'Vino por primera vez hace menos de 3 meses','VISITA':'Viene de vez en cuando, no bautizado','AUSENTE':'Más de 3 meses sin venir','SIN ASISTENCIA REGISTRADA':'Está en la base pero nunca se ha marcado','TRASLADO':'Se fue a otra iglesia o ciudad (a mano)','DESERCIÓN':'Dejó la iglesia (a mano)','FALLECIDO':'Falleció (a mano)'};
+  const EST_REGLA={'MIEMBRO OFICIAL':'Está bautizado y sirve en algún ministerio (está en un equipo de la app, salió en la lista de servicio de los últimos 3 meses, lo dijo en su hoja de vida o lo escribiste en «SIRVE EN (A MANO)»), o en tu base «BASE DE DATOS ACTUALIZADA» figura como Miembro oficial (columna MIEMBRO OFICIAL (TU BASE) = SÍ), aunque no esté sirviendo. Si pasa 3 meses sin venir, pasa a Ausente.',
+    'MIEMBRO ASISTENTE':'Está bautizado, no aparece sirviendo y lleva más de 6 meses viniendo a la iglesia. Un bautizado recién llegado es Nuevo los 3 primeros meses y Asistente hasta cumplir 6 meses.',
+    'ASISTENTE':'Lleva 3 meses o más y sigue viniendo, pero todavía no es miembro: no está bautizado, o está bautizado pero aún no cumple 6 meses en la iglesia. (No bautizados con más de 6 meses que no vinieron los últimos 3 domingos son Visita.)',
+    'NUEVO':'Su primera asistencia fue hace menos de 3 meses (bautizado o no; si ya sirve, es Miembro oficial). Al cumplir 3 meses pasa a Asistente.',
+    'VISITA':'No está bautizado, lleva más de 6 meses en la iglesia y no vino ninguno de los últimos 3 domingos (si pasa 3 meses sin venir, pasa a Ausente).',
+    'AUSENTE':'Su última asistencia fue hace más de 3 meses (sin importar si es bautizado o sirve).',
+    'SIN ASISTENCIA REGISTRADA':'Está en la Base general (por el formulario, tu base anterior o los equipos) pero no tiene ninguna asistencia marcada.',
+    'TRASLADO':'Escrito a mano en la columna SITUACIÓN de la Base general. Manda sobre todo lo demás.',
+    'DESERCIÓN':'Escrito a mano en la columna SITUACIÓN de la Base general. Manda sobre todo lo demás.',
+    'FALLECIDO':'Escrito a mano en la columna SITUACIÓN de la Base general. Manda sobre todo lo demás.'};
+  const EST_DESC={'MIEMBRO OFICIAL':'Bautizado y sirve en un ministerio','MIEMBRO ASISTENTE':'Bautizado, no sirve, viene hace más de 6 meses','ASISTENTE':'No bautizado, lleva 3+ meses y sigue viniendo','NUEVO':'Vino por primera vez hace menos de 3 meses','VISITA':'Más de 6 meses en la iglesia y no vino los últimos 3 domingos','AUSENTE':'Más de 3 meses sin venir','SIN ASISTENCIA REGISTRADA':'Está en la base pero nunca se ha marcado','TRASLADO':'Se fue a otra iglesia o ciudad (a mano)','DESERCIÓN':'Dejó la iglesia (a mano)','FALLECIDO':'Falleció (a mano)'};
   const EST_ORD=['MIEMBRO OFICIAL','MIEMBRO ASISTENTE','ASISTENTE','NUEVO','VISITA','AUSENTE','SIN ASISTENCIA REGISTRADA','TRASLADO','DESERCIÓN','FALLECIDO'];
   async function verSeguimiento(sync){
     const box=$('tAsis'); pestana('tAsis'); window.scrollTo(0,0);
@@ -2699,6 +2710,14 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     try{ const r=await llamar('appCentral',token,{}); if(!revisar(r)){ if(!c) pestana('tPanel'); return }
       guardarJ(k,r); if(!$('tAsis').classList.contains('oculto')) pintarCentral(r,false);
     }catch(e){ if(!c) box.innerHTML+=`<div class="vacio">No se pudo cargar: ${esc(e.message)}</div>`; else aviso('Conexión lenta: mostrando lo último guardado',true) }
+  }
+  // desplegable «Grupo de vida o focal» con los grupos de la pestaña Equipos
+  function selGrupo(p,r){
+    const gs=r.grupos||[], foc=gs.filter(g=>g.tipo==='GRUPO FOCAL'), gv=gs.filter(g=>g.tipo!=='GRUPO FOCAL'), ya=gs.some(g=>g.n===p.grupo);
+    const op=g=>`<option value="${esc(g.n)}"${g.n===p.grupo?' selected':''}>${esc(g.n)}</option>`;
+    return `<select class="sel-gv" data-gv="${esc(p.id)}"><option value="">Grupo de vida o focal…</option>
+      ${p.grupo&&!ya?`<option value="${esc(p.grupo)}" selected>${esc(p.grupo)}</option>`:''}
+      ${foc.length?`<optgroup label="Grupos focales">${foc.map(op).join('')}</optgroup>`:''}${gv.length?`<optgroup label="Grupos de vida">${gv.map(op).join('')}</optgroup>`:''}</select>`;
   }
   function tarjetaPersona(p,r){
     const tel=String(p.tel||'').replace(/\D/g,''), wa=tel.length===10?'57'+tel:tel, pide=String(p.alerta||'').includes('PEDIR');
@@ -2709,15 +2728,17 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
       <small>${p.ult?'Última vez '+fCorta(p.ult)+' · ':''}vino ${p.veces||0} de los últimos 12 domingos${p.prim?' · primera vez '+fCorta(p.prim):''}</small>
       <div class="seg-acc">${tel?`<a href="tel:${esc(tel)}">📞 Llamar</a><a class="wa" target="_blank" href="https://wa.me/${esc(wa)}">WhatsApp</a>`:'<small style="margin:0">Sin teléfono</small>'}
         ${pide&&tel&&r.formulario?`<a class="wa" target="_blank" href="https://wa.me/${esc(wa)}?text=${msgHV}">📨 Pedir hoja de vida</a>`:''}
-        ${!/F[IÍ]SICA/i.test(p.hv||'')?`<a href="#" data-hvf="${esc(p.id)}">✓ Entregó HV física</a>`:''}
+        ${!/F[IÍ]SICA/i.test(p.hv||'')?`<a href="#" data-hvf="${esc(p.id)}">✓ Entregó HV física</a>`:`<a href="#" data-hvq="${esc(p.id)}">↩ Quitar HV física</a>`}
         ${r.admin?`<a href="#" data-imp="${esc(p.id)}">🖨 Hoja de vida</a>`:''}
-        <input list="dlGrupos" data-gv="${esc(p.id)}" value="${esc(p.grupo||'')}" placeholder="Grupo de vida…"></div></div>`;
+        ${selGrupo(p,r)}</div></div>`;
   }
   function enlazarTarjetas(cont,r){
     cont.querySelectorAll('[data-gv]').forEach(i=>i.onchange=async()=>{ cargando(1);
       try{ const x=await llamar('appGrupoVida',token,{id:i.dataset.gv,grupo:i.value}); if(revisar(x)) aviso(x.msg) }catch(e){aviso('Error: '+e.message,true)} finally{cargando(0)} });
     cont.querySelectorAll('[data-hvf]').forEach(a=>a.onclick=async e=>{ e.preventDefault(); cargando(1);
       try{ const x=await llamar('appMarcarHV',token,{id:a.dataset.hvf}); if(revisar(x)){ aviso(x.msg); a.remove() } }catch(er){aviso('Error: '+er.message,true)} finally{cargando(0)} });
+    cont.querySelectorAll('[data-hvq]').forEach(a=>a.onclick=async e=>{ e.preventDefault(); if(!a.dataset.ok){ a.dataset.ok=1; a.textContent='¿Seguro? Toca otra vez'; setTimeout(()=>{a.dataset.ok='';a.textContent='↩ Quitar HV física'},4000); return } cargando(1);
+      try{ const x=await llamar('appMarcarHV',token,{id:a.dataset.hvq,quitar:1}); if(revisar(x)){ aviso(x.msg); a.remove(); TODOS=null; try{localStorage.removeItem('c_central')}catch(er){} } }catch(er){aviso('Error: '+er.message,true)} finally{cargando(0)} });
     cont.querySelectorAll('[data-imp]').forEach(a=>a.onclick=async e=>{ e.preventDefault(); cargando(1);
       try{ const x=await llamar('appImprimirHV',token,{id:a.dataset.imp}); if(revisar(x)){ window.open(x.url,'_blank'); aviso(x.conRespuestas?'Hoja de vida lista':'No tiene formulario: sale el formato para llenar a mano') } }
       catch(er){aviso('Error: '+er.message,true)} finally{cargando(0)} });
@@ -2742,9 +2763,9 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
       `</table></div><div class="as-info">«10:30 sin rep.» no cuenta a quien ya vino a las 7:00. «Total únicos» = personas distintas en la semana (7:00, 10:30 y jueves), cada una una sola vez, más los niños: los de la escuela dominical (lista por salón) + los que están en el auditorio con sus papás (el número que escribe quien toma la asistencia).</div>`; }
     h+=`<div class="chips" id="segTabs">
         ${(r.porPerder||[]).length?`<button data-t="porPerder">⚠️ Por perder membresía (${r.porPerder.length})</button>`:''}<button data-t="noVuelto" class="on">🔴 No han vuelto (${al['NO HA VUELTO']||r.noVuelto.length})</button><button data-t="pedirHV">🟠 Pedir HV (${al['PEDIR HOJA DE VIDA']||(r.pedirHV||[]).length})</button>
-        <button data-t="nuevos">🟡 Nuevos (${r.nuevos.length})</button><button data-t="sinGrupo">🟢 Sin grupo de vida (${r.sinGrupo.length})</button><button data-t="buscar">🔎 Buscar</button></div>
+        <button data-t="nuevos">🟡 Nuevos (${r.nuevos.length})</button><button data-t="sinGrupo">🟢 Sin grupo (${r.sinGrupo.length})</button><button data-t="buscar">🔎 Buscar</button></div>
       ${!r.formulario&&r.admin?'<div class="as-info">Para el botón «Pedir hoja de vida» por WhatsApp, pon el enlace del formulario en HV_FORMULARIO_URL (Servidor.gs).</div>':''}
-      <datalist id="dlGrupos">${(r.grupos||[]).map(g=>`<option value="${esc(g)}">`).join('')}</datalist><div id="segLista"></div>`;
+      <div id="segLista"></div>`;
     box.innerHTML=h;
     box.querySelectorAll('[data-nh]').forEach(b=>b.onclick=()=>verFicha(b.dataset.nh));
     if($('cSync')) $('cSync').onclick=async e=>{ e.preventDefault(); cargando(1); aviso('Actualizando la base… puede tardar 1–2 minutos');
@@ -2755,7 +2776,8 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
       const ps=r[t]||[]; L.innerHTML=(t==='porPerder'&&ps.length?'<div class="as-info">⚠️ Miembros que llevan más de 2 meses sin venir. Si cumplen 3 meses pasan a <b>Ausente</b> y dejan de contar en la membresía. Llámalos antes.</div>':'')+(ps.length?ps.slice(0,150).map(p=>tarjetaPersona(p,r)).join('')+(ps.length>150?`<div class="as-info">Mostrando 150 de ${ps.length}. Usa 🔎 Buscar.</div>`:''):'<div class="vacio">Nadie en esta lista. 🙌</div>');
       enlazarTarjetas(L,r) };
     $('segTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ $('segTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); pinta(b.dataset.t) });
-    box.querySelectorAll('[data-est]').forEach(b=>b.onclick=()=>{ $('segTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.t==='buscar')); pinta('est:'+b.dataset.est) });
+    box.querySelectorAll('[data-est]').forEach(b=>b.onclick=()=>{ $('segTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.t==='buscar')); pinta('est:'+b.dataset.est);
+      setTimeout(()=>{ try{ $('segTabs').scrollIntoView({behavior:'smooth',block:'start'}) }catch(e){} },60) });
     pinta('noVuelto');
   }
   let TODOS=null;
@@ -2765,7 +2787,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     let est=estado;
     const pintar=()=>{ const q=norm($('cQ').value); if(!TODOS)return;
       let ps=TODOS.filter(p=>(!est||p.estado===est)&&(!q||norm(p.n).includes(q)));
-      $('cRes').innerHTML=`<div class="as-info">${ps.length} personas</div>`+ps.slice(0,80).map(p=>tarjetaPersona(p,r)).join('')+(ps.length>80?'<div class="as-info">Escribe un nombre para ver más.</div>':'');
+      $('cRes').innerHTML=(est&&EST_REGLA[est]?`<div class="as-info"><b>¿Por qué ${esc(est.charAt(0)+est.slice(1).toLowerCase())}?</b> ${esc(EST_REGLA[est])}</div>`:'')+`<div class="as-info">${ps.length} personas</div>`+ps.slice(0,80).map(p=>tarjetaPersona(p,r)).join('')+(ps.length>80?'<div class="as-info">Escribe un nombre para ver más.</div>':'');
       enlazarTarjetas($('cRes'),r) };
     $('cQ').oninput=pintar;
     $('cEst').querySelectorAll('button').forEach(b=>b.onclick=()=>{ est=b.dataset.e; $('cEst').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); pintar() });
