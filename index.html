@@ -322,6 +322,25 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   .nh-f{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border-radius:12px;padding:8px 10px;margin-top:6px}
   .nh-f b{font-size:14px}.nh-f small{display:block;color:var(--suave);font-size:12px}
   .nh-f button{border:0;background:var(--naranja);color:#fff;border-radius:999px;padding:7px 12px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .gr-fh{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gr-fh input{width:100%}
+  .gr-lista{display:flex;flex-direction:column;gap:4px;max-height:52vh;overflow:auto}
+  .gr-p{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--linea);border-radius:12px;padding:10px 12px;font-size:15px;margin:0}
+  .ficha .gr-p{display:flex;flex-direction:row;text-transform:none;letter-spacing:0;font-size:15px;font-weight:600;color:var(--gris);margin:0}
+  .ficha .gr-p input{width:22px;height:22px;flex:0 0 22px;margin:0;padding:0;accent-color:var(--naranja)}.gr-p small{color:var(--suave);font-weight:500}
+  .gr-form{background:#fff8e1;border-radius:14px;padding:10px 12px;margin-top:8px}
+  .gr-sn{display:flex;gap:10px}.gr-sn button{flex:1;border:2px solid var(--linea);background:#fff;border-radius:12px;padding:12px;font-weight:800;font-size:16px;cursor:pointer}
+  .gr-sn button.on{border-color:var(--naranja);background:var(--naranja);color:#fff}
+  .gr-rep{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:9px 12px;margin-top:6px;font-size:13.5px;cursor:pointer}.gr-rep small{color:var(--suave)}
+  .gr-tabs{margin:2px 0 12px}
+  .seg-card{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:11px 12px;margin-top:8px}
+  .sc-top b{font-size:15px}.sc-top small{display:block;color:var(--suave);font-size:12.5px}
+  .sc-c{font-size:13px;margin:6px 0;color:var(--gris)}.sc-c.rojo{color:#b3261e;font-weight:600}.sc-c i{color:var(--suave);font-weight:400}
+  .sc-a{display:block;color:var(--suave);font-size:12.5px;margin-bottom:4px}.sc-asig{width:100%;margin:4px 0 6px}
+  .sc-form{margin-top:8px;display:flex;flex-direction:column;gap:6px}.sc-form textarea{font:inherit;border:1px solid var(--linea);border-radius:10px;padding:8px}
+  .sc-h{margin-top:6px;font-size:12.5px;color:var(--gris)}.sc-h div{padding:2px 0}.sc-h small{color:var(--suave)}
+  .mes-nav{display:flex;justify-content:space-between;margin:0 0 10px}.mes-nav button{border:1px solid var(--linea);background:#fff;border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer}
+  .mes-g{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:10px 12px;margin-top:8px}.mes-g summary{cursor:pointer}.mes-g summary small{display:block;color:var(--suave);font-size:12.5px}
+  .mes-p{font-size:13.5px;padding:5px 0;border-bottom:1px solid var(--linea)}.mes-p small{color:var(--suave)}
   .sel-gv{flex:1 1 180px;min-width:160px;border:1px solid var(--linea);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;background:#fff}
   .ses-lista{display:flex;flex-direction:column;gap:6px}.ses-f{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--linea);border-radius:12px;padding:8px 10px;background:#fff}
   .ses-f b{font-size:14px}.ses-f small{display:block;color:var(--suave);font-size:12px}.ses-f .ses-tu{display:inline;color:var(--verde,#2e7d32);font-weight:800}
@@ -2141,12 +2160,14 @@ return { PitchShifter: PitchShifter };
     try{ const r=await fuente(); if(!revisar(r))return; if($('tPanel').classList.contains('oculto'))return;
       let html='<h2>Mi ministerio</h2><p class="sub">Tu equipo y sus reuniones. Lo que el coordinador programa o cambia le llega a todo el equipo.</p>'
         +`<div class="minombre"><span>Tu nombre en la app: <b>${esc(usuario.nombre||'sin nombre')}</b></span><button id="btnNombre">${usuario.nombre?'Cambiar':'Poner nombre'}</button></div>`
-        +(usuario.asis&&(usuario.asis.adultos||usuario.asis.ninos||usuario.asis.jovenes)?`<div class="asis-acc">
-          ${usuario.asis.adultos?'<button data-asis="adultos"><span>📋</span><b>Tomar asistencia</b><small>Servicio 7:00 o 10:30</small></button>':''}
-          ${usuario.asis.jovenes?'<button data-asis="jovenes"><span>🎸</span><b>Asistencia jóvenes</b><small>Servicio de los jueves</small></button>':''}
-          ${usuario.asis.ninos?'<button data-asis="ninos"><span>🧒</span><b>Asistencia niños</b><small>Por salón</small></button>':''}
-          ${usuario.asis.seguimiento?'<button data-asis="seg"><span>📊</span><b>Central de datos</b><small>Estados · hojas de vida</small></button>':''}
-          ${usuario.asis.adultos?'<button data-asis="ficha"><span>📝</span><b>Ficha de nuevo</b><small>Teléfono y datos</small></button>':''}</div>`:'')
+        +((usuario.asis&&(usuario.asis.adultos||usuario.asis.ninos||usuario.asis.jovenes))||misGrupos().length||enGrupo()?`<div class="asis-acc">
+          ${misGrupos().length?`<button data-asis="grupo"><span>🏡</span><b>Mi grupo</b><small>Reporte · seguimiento · mes</small></button>`:''}
+          ${enGrupo()?`<button data-asis="misseg"><span>📞</span><b>Mis seguimientos</b><small>Personas asignadas a ti</small></button><button data-asis="eva"><span>📣</span><b>Evangelismo</b><small>Datos de personas</small></button>`:''}
+          ${usuario.asis&&usuario.asis.adultos?'<button data-asis="adultos"><span>📋</span><b>Tomar asistencia</b><small>Servicio 7:00 o 10:30</small></button>':''}
+          ${usuario.asis&&usuario.asis.jovenes?'<button data-asis="jovenes"><span>🎸</span><b>Asistencia jóvenes</b><small>Servicio de los jueves</small></button>':''}
+          ${usuario.asis&&usuario.asis.ninos?'<button data-asis="ninos"><span>🧒</span><b>Asistencia niños</b><small>Por salón</small></button>':''}
+          ${usuario.asis&&usuario.asis.seguimiento?'<button data-asis="seg"><span>📊</span><b>Central de datos</b><small>Estados · hojas de vida</small></button>':''}
+          ${usuario.asis&&usuario.asis.adultos?'<button data-asis="ficha"><span>📝</span><b>Ficha de nuevo</b><small>Teléfono y datos</small></button>':''}</div>`:'')
         +(usuario.admin?`<button class="herr-acceso" id="btnHerr"><span>🛠</span><div><b>Herramientas de administrador</b><small>Publicidad, calendario del mes y planner en PDF</small></div><i>›</i></button>`
           :usuario.pub?`<button class="herr-acceso" id="btnHerr"><span>📣</span><div><b>Publicidad</b><small>Piezas para redes y estados de WhatsApp</small></div><i>›</i></button>`:'');
       if(!r.ministerios.length) html+='<div class="vacio">No perteneces a ningún ministerio todavía.</div>';
@@ -2193,7 +2214,7 @@ return { PitchShifter: PitchShifter };
       box.innerHTML=html;
       $('btnNombre').onclick=cambiarNombre;
       if($('btnHerr')) $('btnHerr').onclick=verHerr;
-      box.querySelectorAll('[data-asis]').forEach(b=>b.onclick=()=>{ const m=b.dataset.asis; m==='seg'?verSeguimiento():m==='ficha'?verFicha():verAsis(m) });
+      box.querySelectorAll('[data-asis]').forEach(b=>b.onclick=()=>{ const m=b.dataset.asis; m==='seg'?verSeguimiento():m==='ficha'?verFicha():m==='grupo'?verGrupo():m==='misseg'?verMisSeg():m==='eva'?verEva():verAsis(m) });
       const todas=[].concat(...r.ministerios.map(m=>m.reuniones.concat(m.pasadas||[])));
       box.querySelectorAll('[data-sets]').forEach(b=>b.onclick=()=>verSets('tPanel'));
       box.querySelectorAll('[data-mat]').forEach(b=>b.onclick=()=>verSubir([r.ministerios[+b.dataset.mat].nombre],'tPanel'));
@@ -2758,9 +2779,9 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     const NH=r.nuevosHoy||[];
     if(NH.length) h+=`<div class="nuevos-hoy"><h3>🙋 Nuevos de hoy (${NH.length})</h3><p class="sub" style="margin:0 0 8px">Vinieron por primera vez esta semana. Al final del servicio invítalos a quedarse: refrigerio, kit de bienvenida y su ficha.</p>
       ${NH.map(p=>`<div class="nh-f"><div><b>${esc(p.n)}</b><small>${p.ficha?'✅ Ficha llena'+(p.tel?' · '+esc(p.tel):''):'Falta la ficha'}</small></div>${p.ficha?'':`<button data-nh="${esc(p.n)}">📝 Llenar ficha</button>`}</div>`).join('')}</div>`;
-    if(r.totales&&r.totales.length){ h+=`<h3>Asistencia por semana</h3><div class="tabla-sem"><table class="seg-tab"><tr><th>Semana</th><th>7:00</th><th>10:30</th><th>10:30<br>sin rep.</th><th>Jueves</th><th>Niños</th><th>Total<br>únicos</th></tr>`+
-      r.totales.map(t=>`<tr><td><b>${fCorta(t.domingo)}</b>${r.admin&&t.quien?`<br><small style="color:var(--suave)">${esc(t.quien)}</small>`:''}</td><td>${t.a7||0}</td><td>${t.a10||0}</td><td>${t.a10solo||0}</td><td>${t.jov||0}</td><td>${t.ninos||0}${t.ninosEsc&&t.ninosAud?`<br><small style="color:var(--suave)">${t.ninosEsc} esc. + ${t.ninosAud} aud.</small>`:''}</td><td><b>${t.unicos||0}</b></td></tr>`).join('')+
-      `</table></div><div class="as-info">«10:30 sin rep.» no cuenta a quien ya vino a las 7:00. «Total únicos» = personas distintas en la semana (7:00, 10:30 y jueves), cada una una sola vez, más los niños: los de la escuela dominical (lista por salón) + los que están en el auditorio con sus papás (el número que escribe quien toma la asistencia).</div>`; }
+    if(r.totales&&r.totales.length){ h+=`<h3>Asistencia por semana</h3><div class="tabla-sem"><table class="seg-tab"><tr><th>Semana</th><th>7:00</th><th>10:30</th><th>10:30<br>sin rep.</th><th>Jueves</th><th>Grupos</th><th>Niños</th><th>Total<br>únicos</th></tr>`+
+      r.totales.map(t=>`<tr><td><b>${fCorta(t.domingo)}</b>${r.admin&&t.quien?`<br><small style="color:var(--suave)">${esc(t.quien)}</small>`:''}</td><td>${t.a7||0}</td><td>${t.a10||0}</td><td>${t.a10solo||0}</td><td>${t.jov||0}</td><td>${t.grp||0}</td><td>${t.ninos||0}${t.ninosEsc&&t.ninosAud?`<br><small style="color:var(--suave)">${t.ninosEsc} esc. + ${t.ninosAud} aud.</small>`:''}</td><td><b>${t.unicos||0}</b></td></tr>`).join('')+
+      `</table></div><div class="as-info">«10:30 sin rep.» no cuenta a quien ya vino a las 7:00. «Total únicos» = personas distintas en la semana (7:00, 10:30, jueves y grupos de vida/focales), cada una una sola vez, más los niños: los de la escuela dominical (lista por salón) + los que están en el auditorio con sus papás (el número que escribe quien toma la asistencia).</div>`; }
     h+=`<div class="chips" id="segTabs">
         ${(r.porPerder||[]).length?`<button data-t="porPerder">⚠️ Por perder membresía (${r.porPerder.length})</button>`:''}<button data-t="noVuelto" class="on">🔴 No han vuelto (${al['NO HA VUELTO']||r.noVuelto.length})</button><button data-t="pedirHV">🟠 Pedir HV (${al['PEDIR HOJA DE VIDA']||(r.pedirHV||[]).length})</button>
         <button data-t="nuevos">🟡 Nuevos (${r.nuevos.length})</button><button data-t="sinGrupo">🟢 Sin grupo (${r.sinGrupo.length})</button><button data-t="buscar">🔎 Buscar</button></div>
@@ -2796,6 +2817,167 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     pintar();
   }
 
+  // ---------- grupos de vida y focales: reporte del líder
+  const misGrupos=()=>usuario&&usuario.grupos&&usuario.grupos.lidera?usuario.grupos.lidera:(usuario&&usuario.admin?['*']:[]);
+  const enGrupo=()=>!!(usuario&&(usuario.admin||(usuario.grupos&&((usuario.grupos.lidera||[]).length||(usuario.grupos.equipo||[]).length))));
+  const grTabs=(act,g)=>`<div class="chips gr-tabs">${[['rep','📝 Reporte'],['seg','🤝 Seguimiento'],['eva','📣 Evangelismo'],['mes','📊 Mes']].map(([k,t])=>`<button data-gt="${k}" data-g="${esc(g||'')}" class="${k===act?'on':''}">${t}</button>`).join('')}</div>`;
+  const grTabsOn=box=>box.querySelectorAll('[data-gt]').forEach(b=>b.onclick=()=>{ const g=b.dataset.g, k=b.dataset.gt; k==='rep'?verGrupo(g):k==='seg'?verSegGrupo(g):k==='eva'?verEva(g,true):verMes(g) });
+  const waDe=t=>{ let d=String(t||'').replace(/\D/g,''); if(d.length===10&&d[0]==='3') d='57'+d; return d };
+  const diasTxt=p=>p.contacto?`${p.dias===0?'hoy':p.dias===1?'ayer':'hace '+p.dias+' días'} · ${esc(p.contacto.accion)}${p.contacto.por?' · '+esc(p.contacto.por):''}`:'Sin contacto todavía';
+  // tarjeta de seguimiento: llamar · WhatsApp · dirección · registrar (y asignar, si es el líder)
+  function segCard(p,o){
+    const tel=String(p.tel||''), wa=waDe(tel), rojo=!p.contacto||p.dias>30;
+    const info=[p.t==='ninos'?(p.salon||'Niño'):(p.est?p.est.charAt(0)+p.est.slice(1).toLowerCase():''), p.faltas>=2?`<b style="color:#b3261e">faltó ${p.faltas} domingos</b>`:'', o.conGrupo&&p.grupo?esc(p.grupo):''].filter(Boolean).join(' · ');
+    return `<div class="seg-card" data-k="${esc(p.k)}"><div class="sc-top"><b>${esc(p.n)}</b><small>${info}</small></div>
+      <div class="sc-c ${rojo?'rojo':''}">🕑 ${diasTxt(p)}${p.contacto&&p.contacto.nota?`<br><i>“${esc(p.contacto.nota)}”</i>`:''}</div>
+      ${o.equipo?`<select class="sel-gv sc-asig" data-k="${esc(p.k)}"><option value="">Asignar a…</option>${o.equipo.map(e=>`<option value="${esc(e.correo)}"${p.asig&&p.asig.correo===e.correo?' selected':''}>${esc(e.nombre)}${e.lider?' (líder)':''}</option>`).join('')}</select>`:p.asig?`<small class="sc-a">Asignado a ${esc(p.asig.nombre)}</small>`:''}
+      <div class="seg-acc">${tel?`<a href="tel:${esc(tel)}">📞 Llamar</a><a class="wa" target="_blank" href="https://wa.me/${esc(wa)}">WhatsApp</a>`:'<small>Sin teléfono</small>'}
+        ${p.dir?`<a target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.dir+', Bogotá')}">📍 Dirección</a>`:''}
+        <a href="#" data-reg="${esc(p.k)}">✍️ Registrar</a></div>
+      <div class="sc-form oculto" id="f_${esc(p.k.replace(':','_'))}"><select class="sel-gv sc-acc">${(o.acciones||[]).map(a=>`<option>${esc(a)}</option>`).join('')}</select>
+        <textarea rows="2" class="sc-nota" placeholder="¿Cómo le fue? (opcional)"></textarea><button class="boton" data-guarda="${esc(p.k)}">Guardar</button></div>
+      ${(p.hist||[]).length>1?`<details class="sc-h"><summary>Historial</summary>${p.hist.map(x=>`<div>${esc(fCorta(x.f))} · ${esc(x.accion)}${x.nota?' — '+esc(x.nota):''} <small>${esc(x.por)}</small></div>`).join('')}</details>`:''}</div>`;
+  }
+  function segEnlazar(box,o,recargar){
+    box.querySelectorAll('[data-reg]').forEach(a=>a.onclick=e=>{ e.preventDefault(); const f=$('f_'+a.dataset.reg.replace(':','_')); f.classList.toggle('oculto') });
+    box.querySelectorAll('[data-guarda]').forEach(b=>b.onclick=async()=>{ const c=b.closest('.seg-card'); cargando(1);
+      try{ const x=await llamar('appSegRegistrar',token,{k:b.dataset.guarda,accion:c.querySelector('.sc-acc').value,nota:c.querySelector('.sc-nota').value,grupo:o.grupo||''}); if(revisar(x)){ aviso(x.msg); recargar() } }catch(e){aviso('Error: '+e.message,true)} finally{cargando(0)} });
+    box.querySelectorAll('.sc-asig').forEach(s=>s.onchange=async()=>{ cargando(1);
+      try{ const x=await llamar('appSegAsignar',token,{grupo:o.grupo,k:s.dataset.k,correo:s.value}); if(revisar(x)) aviso(x.msg) }catch(e){aviso('Error: '+e.message,true)} finally{cargando(0)} });
+  }
+  async function verSegGrupo(g,filtro){
+    const box=$('tAsis'); pestana('tAsis'); window.scrollTo(0,0); filtro=filtro||'todos';
+    box.innerHTML='<h2>🤝 Seguimiento</h2><div class="vacio">Cargando…</div>';
+    let r; try{ r=await llamar('appSegGrupo',token,{grupo:g||''}) }catch(e){ box.innerHTML='<div class="vacio">Sin conexión.</div>'; return } if(!revisar(r)) return;
+    const F={todos:p=>true,sin:p=>!p.asig,frio:p=>!p.contacto||p.dias>30,faltan:p=>p.faltas>=2};
+    const ps=r.personas.filter(F[filtro]||F.todos), n=k=>r.personas.filter(F[k]).length;
+    box.innerHTML=`<h2>🤝 ${esc(r.grupo)}</h2>${grTabs('seg',r.grupo)}
+      ${r.grupos.length>1?`<select id="sgSel" class="sel-gv" style="width:100%;margin-bottom:8px">${r.grupos.map(x=>`<option${x===r.grupo?' selected':''}>${esc(x)}</option>`).join('')}</select>`:''}
+      <p class="sub">Asigna cada persona a alguien de tu equipo. A esa persona le llega aviso y la ve en «Mis seguimientos».${r.infantil?' Aquí están todos los niños de Asistencia niños, con los que faltaron a la escuela dominical.':''}</p>
+      ${r.equipo.length<2?'<div class="as-info">Tu grupo todavía no tiene equipo. El administrador agrega los correos en la pestaña Equipos (columna EQUIPO).</div>':''}
+      <div class="chips" id="sgF"><button data-f="todos">Todos (${n('todos')})</button><button data-f="sin">Sin asignar (${n('sin')})</button><button data-f="frio">Sin contacto 30+ días (${n('frio')})</button>${r.infantil?`<button data-f="faltan">Faltaron 2+ domingos (${n('faltan')})</button>`:''}</div>
+      ${ps.length?ps.slice(0,150).map(p=>segCard(p,{equipo:r.equipo,acciones:r.acciones})).join(''):'<div class="vacio">Nadie en esta lista.</div>'}`;
+    box.querySelectorAll('#sgF button').forEach(b=>{ b.classList.toggle('on',b.dataset.f===filtro); b.onclick=()=>verSegGrupo(r.grupo,b.dataset.f) });
+    if($('sgSel')) $('sgSel').onchange=()=>verSegGrupo($('sgSel').value);
+    grTabsOn(box); segEnlazar(box,{grupo:r.grupo},()=>verSegGrupo(r.grupo,filtro));
+  }
+  async function verMisSeg(){
+    const box=$('tAsis'); pestana('tAsis'); window.scrollTo(0,0);
+    box.innerHTML='<h2>📞 Mis seguimientos</h2><div class="vacio">Cargando…</div>';
+    let r; try{ r=await llamar('appSegMios',token) }catch(e){ box.innerHTML='<div class="vacio">Sin conexión.</div>'; return } if(!revisar(r)) return;
+    const ps=r.personas.sort((a,b)=>(a.contacto?a.dias:9999)<(b.contacto?b.dias:9999)?1:-1);
+    box.innerHTML=`<h2>📞 Mis seguimientos</h2><p class="sub">Personas que te asignaron. Llama, escribe o visita, y registra cómo te fue: tu líder y el administrador lo ven.</p>
+      ${ps.length?ps.map(p=>segCard(p,{acciones:r.acciones,conGrupo:true})).join(''):'<div class="vacio">Todavía no te han asignado personas.</div>'}
+      <button class="boton sec" onclick="pestana('tPanel')">Volver</button>`;
+    segEnlazar(box,{},verMisSeg);
+  }
+  let evaNuevos=[];
+  async function verEva(g,conTabs){
+    const box=$('tAsis'); pestana('tAsis'); window.scrollTo(0,0); evaNuevos=[];
+    box.innerHTML='<h2>📣 Evangelismo</h2><div class="vacio">Cargando…</div>';
+    let r; try{ r=await llamar('appEvaLista',token,{grupo:g||''}) }catch(e){ box.innerHTML='<div class="vacio">Sin conexión.</div>'; return } if(!revisar(r)) return;
+    const gSel=r.grupo||r.grupos[0];
+    box.innerHTML=`<h2>📣 Evangelismo</h2>${conTabs||misGrupos().length?grTabs('eva',gSel):''}
+      <select id="evG" class="sel-gv" style="width:100%;margin-bottom:8px">${usuario.admin?`<option value=""${!r.grupo?' selected':''}>Todos los grupos</option>`:''}${r.grupos.map(x=>`<option${x===r.grupo?' selected':''}>${esc(x)}</option>`).join('')}</select>
+      <div class="ficha"><p class="sub" style="margin:0 0 6px">Datos de las personas que contactaron en el evangelismo. Pueden llenarlo varios del grupo.</p>
+        <div class="gr-fh"><div><label>NOMBRE *</label><input id="evN" autocomplete="off"></div><div><label>TELÉFONO *</label><input id="evT" type="tel" inputmode="tel"></div></div>
+        <label>BARRIO / NOTA</label><input id="evB">
+        <button class="boton sec" id="evMas" type="button">+ Agregar otra</button><div id="evL"></div>
+        <button class="boton" id="evOk" style="margin-top:10px">Guardar</button></div>
+      <h3 style="margin-top:18px">Base de evangelismo (${r.personas.length})</h3>
+      ${r.personas.map(p=>`<div class="seg-card"><div class="sc-top"><b>${esc(p.n)}</b><small>${esc(fCorta(p.f))}${p.nota?' · '+esc(p.nota):''}${!r.grupo?' · '+esc(p.grupo):''} · tomó ${esc(p.por)}</small></div>
+        ${p.ult?`<div class="sc-c">📝 ${esc(p.ult)}</div>`:''}
+        <div class="seg-acc"><a href="tel:${esc(p.tel)}">📞 Llamar</a><a class="wa" target="_blank" href="https://wa.me/${esc(waDe(p.tel))}">WhatsApp</a>
+        <select class="sel-gv ev-est" data-id="${esc(p.id)}">${r.estados.map(e=>`<option${e===p.est?' selected':''}>${esc(e)}</option>`).join('')}</select></div></div>`).join('')||'<div class="vacio">Todavía no hay personas.</div>'}`;
+    const grupoAct=()=>$('evG').value||r.grupos[0];
+    $('evG').onchange=()=>verEva($('evG').value,conTabs);
+    const pinta=()=>{ $('evL').innerHTML=evaNuevos.map((x,i)=>`<div class="nh-f"><div><b>${esc(x.n)}</b><small>${esc(x.tel)}${x.nota?' · '+esc(x.nota):''}</small></div><button type="button" data-q="${i}" style="background:#999">Quitar</button></div>`).join('');
+      $('evL').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{ evaNuevos.splice(+b.dataset.q,1); pinta() }) };
+    const tomar=()=>{ const x={n:$('evN').value.trim(),tel:$('evT').value.trim(),nota:$('evB').value.trim()}; if(!x.n&&!x.tel) return true;
+      if(!x.n||!x.tel){ aviso('Falta el nombre o el teléfono',true); return false } evaNuevos.push(x); ['evN','evT','evB'].forEach(i=>$(i).value=''); pinta(); return true };
+    $('evMas').onclick=()=>{ if(tomar()) $('evN').focus() };
+    $('evOk').onclick=async()=>{ if(!tomar()) return; if(!evaNuevos.length){ aviso('Escribe al menos un nombre y teléfono',true); return } cargando(1);
+      try{ const x=await llamar('appEvaGuardar',token,{grupo:grupoAct(),personas:evaNuevos}); if(revisar(x)){ aviso(x.msg); verEva($('evG').value,conTabs) } }catch(e){aviso('Error: '+e.message,true)} finally{cargando(0)} };
+    box.querySelectorAll('.ev-est').forEach(s=>s.onchange=async()=>{ cargando(1);
+      try{ const x=await llamar('appEvaEstado',token,{id:s.dataset.id,estado:s.value}); if(revisar(x)) aviso(x.msg) }catch(e){aviso('Error: '+e.message,true)} finally{cargando(0)} });
+    grTabsOn(box);
+  }
+  async function verMes(g,mes){
+    const box=$('tAsis'); pestana('tAsis'); window.scrollTo(0,0);
+    box.innerHTML='<h2>📊 Reporte del mes</h2><div class="vacio">Cargando…</div>';
+    let r; try{ r=await llamar('appSegMes',token,{grupo:g==='*'?'':(g||''),mes:mes||''}) }catch(e){ box.innerHTML='<div class="vacio">Sin conexión.</div>'; return } if(!revisar(r)) return;
+    const [y,m]=r.mes.split('-').map(Number), MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+    const otro=d=>{ const x=new Date(y,m-1+d,1); return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2) };
+    const T=r.grupos.reduce((a,x)=>({p:a.p+x.personas,as:a.as+x.asignadas,c:a.c+x.contactadas,s:a.s+x.sin30,re:a.re+x.reuniones,nu:a.nu+x.nuevos}),{p:0,as:0,c:0,s:0,re:0,nu:0});
+    box.innerHTML=`<h2>📊 Reporte de ${MESES[m-1]} ${y}</h2>${grTabs('mes',g||'')}
+      <div class="mes-nav"><button id="mAnt">‹ ${MESES[(m+10)%12]}</button><button id="mSig">${MESES[m%12]} ›</button></div>
+      ${r.grupos.length>1?`<div class="as-info"><b>${r.grupos.length} grupos</b> · ${T.p} personas · ${T.as} asignadas · ${T.c} contactadas este mes · <b style="color:#b3261e">${T.s} sin contacto 30+ días</b> · ${T.re} reuniones · ${T.nu} nuevos</div>`:''}
+      ${r.grupos.map(x=>`<details class="mes-g"${r.grupos.length===1?' open':''}><summary><b>${esc(x.grupo)}</b><small>${x.lider?esc(x.lider)+' · ':''}${x.reuniones} reuniones · ${x.personas} personas · ${x.contactadas} contactadas${x.sin30?` · <span style="color:#b3261e">${x.sin30} sin contacto</span>`:''}</small></summary>
+        <table class="seg-tab"><tr><td>Personas del grupo</td><td><b>${x.personas}</b></td></tr><tr><td>Asignadas a alguien del equipo</td><td><b>${x.asignadas}</b></td></tr>
+        <tr><td>Contactadas este mes</td><td><b>${x.contactadas}</b></td></tr><tr><td>Sin contacto hace 30+ días</td><td><b>${x.sin30}</b></td></tr>
+        <tr><td>Reuniones reportadas</td><td><b>${x.reuniones}</b></td></tr><tr><td>Asistencia promedio por reunión</td><td><b>${x.promAsis}</b></td></tr>
+        <tr><td>Nuevos en las reuniones</td><td><b>${x.nuevos}</b></td></tr><tr><td>¿Está discipulando? (último reporte)</td><td><b>${esc(x.disc||'—')}</b></td></tr></table>
+        ${x.pendientes.length?`<p class="sub" style="margin:8px 0 4px">Sin contacto hace 30+ días:</p>${x.pendientes.map(p=>`<div class="mes-p">${esc(p.n)} <small>${p.asig?'· '+esc(p.asig):'· sin asignar'}</small></div>`).join('')}`:''}</details>`).join('')}
+      ${r.nuevosIglesia?`<h3 style="margin-top:18px">🟡 Nuevos de la iglesia (${r.nuevosIglesia.length})</h3><p class="sub">¿Se les está haciendo seguimiento? Asígnales grupo desde la Central (desplegable) y el líder les asigna quién los llama.</p>
+        ${r.nuevosIglesia.map(p=>`<div class="mes-p"><b>${esc(p.n)}</b><small> · ${p.grupo?esc(p.grupo):'<span style="color:#b3261e">sin grupo</span>'} · ${p.asig?'asignado a '+esc(p.asig):'sin asignar'} · ${p.contacto?'último contacto: '+esc(p.contacto):'<span style="color:#b3261e">sin contacto</span>'}</small></div>`).join('')}`:''}`;
+    $('mAnt').onclick=()=>verMes(g,otro(-1)); $('mSig').onclick=()=>verMes(g,otro(1)); grTabsOn(box);
+  }
+  const hoyISO=()=>{ const d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2) };
+  let grNuevos=[];
+  async function verGrupo(g,fecha){
+    const box=$('tAsis'); pestana('tAsis'); window.scrollTo(0,0); grNuevos=[];
+    box.innerHTML='<h2>🏡 Mi grupo</h2><div class="vacio">Cargando…</div>';
+    let r; try{ r=await llamar('appGrupoMio',token,{grupo:g||'',fecha:fecha||hoyISO()}) }catch(e){ box.innerHTML='<h2>🏡 Mi grupo</h2><div class="vacio">Sin conexión. Intenta de nuevo.</div>'; return }
+    if(!revisar(r)){ box.innerHTML=`<h2>🏡 Mi grupo</h2><div class="vacio">${esc(r&&r.msg||'No se pudo abrir.')}</div><button class="boton sec" onclick="pestana('tPanel')">Volver</button>`; return }
+    const ya=new Set(r.marcados||[]), rep=r.rep||{}, ahora=new Date(), hh=('0'+ahora.getHours()).slice(-2)+':'+('0'+ahora.getMinutes()).slice(-2);
+    let disc=rep.disc&&/^S/i.test(rep.disc)?'SI':rep.disc&&/^N/i.test(rep.disc)?'NO':'';
+    box.innerHTML=`<h2>🏡 ${esc(r.grupo)}</h2>${grTabs('rep',r.grupo)}<p class="sub">${r.tipo==='GRUPO FOCAL'?'Grupo focal':'Grupo de vida'} · reporte de la reunión</p>
+      ${r.grupos.length>1?`<select id="grSel" class="sel-gv" style="width:100%;margin-bottom:10px">${r.grupos.map(x=>`<option${x===r.grupo?' selected':''}>${esc(x)}</option>`).join('')}</select>`:''}
+      <div class="ficha">
+        <div class="gr-fh"><div><label>FECHA DE LA REUNIÓN *</label><input id="grF" type="date" value="${esc(r.fecha)}" max="${hoyISO()}"></div>
+        <div><label>HORA *</label><input id="grH" type="time" value="${esc(rep.hora||hh)}"></div></div>
+        ${rep.fecha?`<div class="as-info">Ya hay un reporte de esta fecha${rep.por?' ('+esc(rep.por)+')':''}. Si guardas, se actualiza.</div>`:''}
+        <h3 style="margin:14px 0 6px">Asistencia <span id="grCnt" class="asis-tot"></span></h3>
+        ${r.personas.length>8?'<input class="as-busca" id="grQ" placeholder="🔍 Buscar…" autocomplete="off">':''}
+        <div id="grLista" class="gr-lista">${r.personas.length?r.personas.map(p=>{ const k=p.t+':'+p.id; return `<label class="gr-p"><input type="checkbox" data-k="${esc(k)}"${ya.has(k)?' checked':''}><span>${esc(p.n)}${p.t==='ninos'?' <small>(niño)</small>':''}</span></label>` }).join(''):'<div class="as-info">Aún no hay personas en este grupo. Agrégalas con «+ Nuevo», o asígnalas desde la Central de datos con el desplegable «Grupo de vida o focal».</div>'}</div>
+        <h3 style="margin:16px 0 6px">Nuevos</h3><div id="grNv"></div>
+        <button class="boton sec" id="grMas" type="button">+ Nuevo</button>
+        <div id="grForm" class="oculto gr-form">
+          <label>NOMBRE COMPLETO *</label><input id="nvN" autocomplete="off">
+          <label>TELÉFONO / WHATSAPP *</label><input id="nvT" type="tel" inputmode="tel">
+          <label>DIRECCIÓN *</label><input id="nvD">
+          <label>FECHA DE NACIMIENTO *</label><input id="nvF" type="date" max="${hoyISO()}">
+          <label class="si"><input type="checkbox" id="nvK"> Es niño (menor de 12)</label>
+          <button class="boton" id="nvOk" type="button">Agregar a la lista</button></div>
+        <h3 style="margin:16px 0 6px">¿El grupo está discipulando? *</h3>
+        <div class="gr-sn"><button type="button" data-sn="SI" class="${disc==='SI'?'on':''}">Sí</button><button type="button" data-sn="NO" class="${disc==='NO'?'on':''}">No</button></div>
+        <label style="margin-top:12px">NOTA (OPCIONAL)</label><textarea id="grNota" rows="2">${esc(rep.nota||'')}</textarea>
+        <button class="boton" id="grOk" style="margin-top:14px">Guardar reporte</button><button class="boton sec" id="grVolver">Volver</button></div>
+      ${(r.reportes||[]).length?`<h3 style="margin-top:20px">Reportes anteriores</h3>${r.reportes.map(x=>`<div class="gr-rep" data-f="${esc(x.fecha)}"><b>${esc(fCorta(x.fecha))}</b> · ${esc(x.hora)} · ${x.asis} asistentes${x.nuevos?' · '+x.nuevos+' nuevos':''} · discipulando: ${esc(x.disc)}${x.por?`<br><small>${esc(x.por)}</small>`:''}</div>`).join('')}`:''}`;
+    const cnt=()=>{ $('grCnt').textContent=`(${box.querySelectorAll('#grLista input:checked').length+grNuevos.length} de ${r.personas.length+grNuevos.length})` }; cnt();
+    box.querySelectorAll('#grLista input').forEach(i=>i.onchange=cnt);
+    if($('grQ')) $('grQ').oninput=()=>{ const q=norm($('grQ').value); box.querySelectorAll('.gr-p').forEach(l=>l.classList.toggle('oculto',!!q&&!norm(l.textContent).includes(q))) };
+    if($('grSel')) $('grSel').onchange=()=>verGrupo($('grSel').value,$('grF').value);
+    $('grF').onchange=()=>verGrupo(r.grupo,$('grF').value);
+    box.querySelectorAll('.gr-rep').forEach(d=>d.onclick=()=>verGrupo(r.grupo,d.dataset.f));
+    const pintaNv=()=>{ $('grNv').innerHTML=grNuevos.map((x,i)=>`<div class="nh-f"><div><b>${esc(x.n)}</b><small>${esc(x.tel)} · ${esc(x.dir)}${x.nino?' · niño':''}</small></div><button type="button" data-qn="${i}" style="background:#999">Quitar</button></div>`).join('');
+      $('grNv').querySelectorAll('[data-qn]').forEach(b=>b.onclick=()=>{ grNuevos.splice(+b.dataset.qn,1); pintaNv(); cnt() }); };
+    $('grMas').onclick=()=>{ $('grForm').classList.toggle('oculto'); $('nvN').focus() };
+    $('nvOk').onclick=()=>{ const x={n:$('nvN').value.trim(),tel:$('nvT').value.trim(),dir:$('nvD').value.trim(),nac:$('nvF').value,nino:$('nvK').checked};
+      if(!x.n||!x.tel||!x.dir||!x.nac){ aviso('Faltan datos: nombre, teléfono, dirección y fecha de nacimiento',true); return }
+      grNuevos.push(x); ['nvN','nvT','nvD','nvF'].forEach(i=>$(i).value=''); $('nvK').checked=false; $('grForm').classList.add('oculto'); pintaNv(); cnt() };
+    box.querySelectorAll('[data-sn]').forEach(b=>b.onclick=()=>{ disc=b.dataset.sn; box.querySelectorAll('[data-sn]').forEach(x=>x.classList.toggle('on',x===b)) });
+    $('grVolver').onclick=()=>pestana('tPanel'); grTabsOn(box);
+    $('grOk').onclick=async()=>{
+      if(!$('grF').value||!$('grH').value){ aviso('Pon la fecha y la hora de la reunión',true); return }
+      if(!disc){ aviso('Responde si el grupo está discipulando',true); return }
+      if(!$('grForm').classList.contains('oculto')&&$('nvN').value.trim()){ aviso('Tienes un nuevo sin agregar: toca «Agregar a la lista»',true); return }
+      const pres=[...box.querySelectorAll('#grLista input:checked')].map(i=>i.dataset.k);
+      cargando(1);
+      try{ const x=await llamar('appGrupoReporte',token,{grupo:r.grupo,fecha:$('grF').value,hora:$('grH').value,presentes:pres,nuevos:grNuevos,disc:disc,nota:$('grNota').value});
+        if(!revisar(x)) return; aviso(x.msg); try{localStorage.removeItem('c_central')}catch(e){} verGrupo(r.grupo,$('grF').value) }
+      catch(e){ aviso('Error: '+e.message,true) } finally{ cargando(0) } };
+  }
   function verFicha(nombre){
     const box=$('tAsis'); pestana('tAsis'); window.scrollTo(0,0); const desdeCentral=!!nombre;
     box.innerHTML=`<h2>📝 Ficha de persona nueva</h2><p class="sub">Estos datos solo los ven Consolidación y el administrador. Si la persona no está en la lista de asistencia, se agrega.</p>
