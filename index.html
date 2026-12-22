@@ -341,6 +341,11 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   .mes-nav{display:flex;justify-content:space-between;margin:0 0 10px}.mes-nav button{border:1px solid var(--linea);background:#fff;border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer}
   .mes-g{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:10px 12px;margin-top:8px}.mes-g summary{cursor:pointer}.mes-g summary small{display:block;color:var(--suave);font-size:12.5px}
   .mes-p{font-size:13.5px;padding:5px 0;border-bottom:1px solid var(--linea)}.mes-p small{color:var(--suave)}
+  .cu-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.cu-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:var(--suave)}
+  .cu-form input,.cu-form select{font:inherit;font-size:15px;border:1px solid var(--linea);border-radius:10px;padding:10px;background:#fff;color:var(--texto,#222)}
+  .cu-form .cu-anch{grid-column:1/-1}.cu-total{display:flex;align-items:center;justify-content:center;gap:8px;background:#F1EAF8;color:#4b2a78;border-radius:10px;font-weight:800}.cu-total b{font-size:22px}
+  tr[data-f]{cursor:pointer}
+  .exc-form{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.exc-form input{flex:1;min-width:140px;font:inherit;font-size:13px;border:1px solid var(--linea);border-radius:8px;padding:8px}.exc-form small{flex-basis:100%;color:var(--suave)}
   .sel-gv{flex:1 1 180px;min-width:160px;border:1px solid var(--linea);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;background:#fff}
   .ses-lista{display:flex;flex-direction:column;gap:6px}.ses-f{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--linea);border-radius:12px;padding:8px 10px;background:#fff}
   .ses-f b{font-size:14px}.ses-f small{display:block;color:var(--suave);font-size:12px}.ses-f .ses-tu{display:inline;color:var(--verde,#2e7d32);font-weight:800}
@@ -1555,7 +1560,7 @@ return { PitchShifter: PitchShifter };
   window.addEventListener('pagehide',usoEnviar);
 
   function pestana(id){
-    usoMarca(NOM_SEC[id]);
+    usoMarca(NOM_SEC[id]); try{ sessionStorage.setItem('abVista',id) }catch(e){}
     PESTANAS.forEach(t=>$(t).classList.toggle('oculto',t!==id));
     document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));
     window.scrollTo(0,0);
@@ -2167,7 +2172,8 @@ return { PitchShifter: PitchShifter };
           ${usuario.asis&&usuario.asis.jovenes?'<button data-asis="jovenes"><span>🎸</span><b>Asistencia jóvenes</b><small>Servicio de los jueves</small></button>':''}
           ${usuario.asis&&usuario.asis.ninos?'<button data-asis="ninos"><span>🧒</span><b>Asistencia niños</b><small>Por salón</small></button>':''}
           ${usuario.asis&&usuario.asis.seguimiento?'<button data-asis="seg"><span>📊</span><b>Central de datos</b><small>Estados · hojas de vida</small></button>':''}
-          ${usuario.asis&&usuario.asis.adultos?'<button data-asis="ficha"><span>📝</span><b>Ficha de nuevo</b><small>Teléfono y datos</small></button>':''}</div>`:'')
+          ${usuario.asis&&usuario.asis.adultos?'<button data-asis="ficha"><span>📝</span><b>Ficha de nuevo</b><small>Teléfono y datos</small></button>':''}
+          ${usuario.asis&&usuario.asis.adultos?'<button data-asis="cultos"><span>🙏</span><b>Ayunos y vigilias</b><small>Conteo de asistentes</small></button>':''}</div>`:'')
         +(usuario.admin?`<button class="herr-acceso" id="btnHerr"><span>🛠</span><div><b>Herramientas de administrador</b><small>Publicidad, calendario del mes y planner en PDF</small></div><i>›</i></button>`
           :usuario.pub?`<button class="herr-acceso" id="btnHerr"><span>📣</span><div><b>Publicidad</b><small>Piezas para redes y estados de WhatsApp</small></div><i>›</i></button>`:'');
       if(!r.ministerios.length) html+='<div class="vacio">No perteneces a ningún ministerio todavía.</div>';
@@ -2214,7 +2220,7 @@ return { PitchShifter: PitchShifter };
       box.innerHTML=html;
       $('btnNombre').onclick=cambiarNombre;
       if($('btnHerr')) $('btnHerr').onclick=verHerr;
-      box.querySelectorAll('[data-asis]').forEach(b=>b.onclick=()=>{ const m=b.dataset.asis; m==='seg'?verSeguimiento():m==='ficha'?verFicha():m==='grupo'?verGrupo():m==='misseg'?verMisSeg():m==='eva'?verEva():verAsis(m) });
+      box.querySelectorAll('[data-asis]').forEach(b=>b.onclick=()=>{ const m=b.dataset.asis; m==='seg'?verSeguimiento():m==='ficha'?verFicha():m==='grupo'?verGrupo():m==='misseg'?verMisSeg():m==='eva'?verEva():m==='cultos'?verCultos():verAsis(m) });
       const todas=[].concat(...r.ministerios.map(m=>m.reuniones.concat(m.pasadas||[])));
       box.querySelectorAll('[data-sets]').forEach(b=>b.onclick=()=>verSets('tPanel'));
       box.querySelectorAll('[data-mat]').forEach(b=>b.onclick=()=>verSubir([r.ministerios[+b.dataset.mat].nombre],'tPanel'));
@@ -2634,7 +2640,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     const kc='c_asis_'+tipo, cache=leerJ(kc);
     const armar=(r,conMarcas)=>{
       const ps=r.p.map(x=>({id:x[0],n:x[1],ult:x[2],estado:x[3],m:conMarcas&&!!x[4],salon:x[5],vino:x[6],joven:x[7]}));
-      AS={tipo,fecha,servicio,salon,personas:ps,salones:r.salones,servicios:r.servicios,reg:conMarcas?r.reg:null,sinRed:!conMarcas,
+      AS={tipo,fecha,servicio,salon,personas:ps,salones:r.salones,servicios:r.servicios,reg:conMarcas?r.reg:null,sinRed:!conMarcas,bloq:!!r.bloqueada,
           ini:new Set(ps.filter(p=>p.m).map(p=>p.id)),marc:new Set(ps.filter(p=>p.m).map(p=>p.id)),nuevos:[],filtro:'frec',q:''};
     };
     // 1) al instante: la lista guardada en el celular (sin marcas) mientras llega la del servidor
@@ -2663,6 +2669,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     if(ni) h+=`<div class="chips" id="asSalon">${AS.salones.map(s=>`<button data-sa="${esc(s)}" class="${s===AS.salon?'on':''}">${esc(s)}</button>`).join('')}</div>`;
     if(ni&&!AS.salon){ box.innerHTML=h+'<div class="vacio">Escoge tu salón.</div>'; enlazarAsisCab(); return }
     h+=`<div class="as-info">${AS.sinRed?'⏳ Cargando las marcas de este servicio… ya puedes ir marcando.':AS.reg&&AS.reg.quien?`Tomada por <b>${esc(AS.reg.quien)}</b>${AS.reg.cuando?' · '+esc(AS.reg.cuando):''}`:'Todavía nadie ha tomado esta lista.'}</div>
+      ${AS.bloq?'<div class="as-info" style="background:#fdeaea;color:#8a1c1c">🔒 Esta lista ya se cerró (el día del servicio ya pasó). Puedes verla; para cambiarla te pediremos la clave de editar.</div>':''}
       <input class="as-busca" id="asQ" placeholder="🔍 Buscar por nombre…" value="${esc(AS.q)}" autocomplete="off">`;
     if(!ni) h+=`<div class="chips" id="asFil"><button data-f="frec" class="${AS.filtro==='frec'?'on':''}">${AS.tipo==='jovenes'?'Jóvenes':'Los que vienen'}</button><button data-f="todos" class="${AS.filtro==='todos'?'on':''}">Todos</button><button data-f="marc" class="${AS.filtro==='marc'?'on':''}">Marcados</button></div>`;
     h+=`<div class="agint-form oculto" id="asNvBox" style="display:flex;gap:8px;margin-bottom:8px"><input id="asNvN" class="as-busca" style="margin:0" placeholder="${ni?'Nombre del niño o niña nuevo':'Nombre de la persona nueva'}" autocomplete="off"><button class="boton" id="asNvOk" style="width:auto;margin:0;padding:0 16px">Agregar</button></div>`;
@@ -2702,12 +2709,63 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
   }
   function contarAsis(){ const ni=AS.tipo==='ninos';
     const n=AS.personas.filter(p=>AS.marc.has(p.id)&&(!ni||p.salon===AS.salon)).length+AS.nuevos.length; if($('asCuenta')) $('asCuenta').textContent=n }
+  // 🔒 clave para editar listas cerradas: se pide una vez y queda guardada mientras la app esté abierta
+  let CLAVE_ED='';
+  async function conClave(fn){
+    let r=await fn(CLAVE_ED);
+    while(r&&r.pedirClave){ cargando(0);
+      const c=prompt((r.msg||'Esta lista ya se cerró.')+'\n\nClave de editar:'); if(!c){ aviso('No se guardó: la lista está cerrada.',true); return null }
+      CLAVE_ED=c.trim(); cargando(1); r=await fn(CLAVE_ED); }
+    return r;
+  }
+  // 🙏 Ayunos (sábados) y vigilias (último viernes del mes): solo el conteo
+  async function verCultos(tipo){
+    tipo=tipo||'AYUNO'; const box=$('tAsis'); pestana('tAsis'); window.scrollTo(0,0);
+    box.innerHTML='<h2>🙏 Ayunos y vigilias</h2><div class="vacio">Cargando…</div>';
+    let r; try{ r=await llamar('appCulto',token,{tipo}); if(!revisar(r)){ pestana('tPanel'); return } }catch(e){ box.innerHTML+=`<div class="vacio">No se pudo cargar: ${esc(e.message)}</div>`; return }
+    const reg=Object.fromEntries((r.registros||[]).map(x=>[x.fecha,x]));
+    const def=r.fechas.filter(f=>f<=r.hoy).slice(-1)[0]||r.fechas[0];
+    const nom=tipo==='VIGILIA'?'Vigilia':'Ayuno';
+    box.innerHTML=`<h2>🙏 Ayunos y vigilias</h2>
+      <div class="chips" id="cuTipo"><button data-t="AYUNO" class="${tipo==='AYUNO'?'on':''}">Ayuno · sábados</button><button data-t="VIGILIA" class="${tipo==='VIGILIA'?'on':''}">Vigilia · último viernes</button></div>
+      <div class="cu-form">
+        <label>Fecha<select id="cuFecha">${r.fechas.map(f=>`<option value="${f}"${f===def?' selected':''}>${fCorta(f)}${reg[f]?' ✓':''}</option>`).join('')}<option value="otra">Otra fecha…</option></select></label>
+        <label class="oculto" id="cuOtraL">Otra fecha<input type="date" id="cuOtra"></label>
+        <label>Hora<input type="time" id="cuHora"></label>
+        <label class="cu-anch">Predicador<input id="cuPred" maxlength="80" placeholder="Nombre de quien predicó"></label>
+        <label>Hombres<input type="number" inputmode="numeric" min="0" id="cuH" placeholder="0"></label>
+        <label>Mujeres<input type="number" inputmode="numeric" min="0" id="cuM" placeholder="0"></label>
+        <label>Niños<input type="number" inputmode="numeric" min="0" id="cuN" placeholder="0"></label>
+        <div class="cu-total">Total <b id="cuT">0</b></div>
+      </div>
+      <div id="cuInfo"></div>
+      <button class="boton" id="cuGuardar">Guardar ${nom.toLowerCase()}</button>
+      <h3>Últimos registros</h3>
+      ${(r.registros||[]).length?`<table class="seg-tab"><tr><th>Fecha</th><th>Hora</th><th>Predicador</th><th>H</th><th>M</th><th>N</th><th>Total</th></tr>${r.registros.map(x=>`<tr data-f="${x.fecha}"><td>${fCorta(x.fecha)}</td><td>${esc(x.hora)}</td><td>${esc(x.pred)}</td><td>${x.h}</td><td>${x.m}</td><td>${x.n}</td><td><b>${x.total}</b></td></tr>`).join('')}</table>`:'<div class="vacio">Todavía no hay registros.</div>'}
+      <button class="boton sec" id="cuVolver">Volver</button>`;
+    const fecha=()=>$('cuFecha').value==='otra'?$('cuOtra').value:$('cuFecha').value;
+    const total=()=>{ const t=['cuH','cuM','cuN'].reduce((a,k)=>a+(Math.max(0,parseInt($(k).value,10)||0)),0); $('cuT').textContent=t; return t };
+    const cargar=()=>{ const f=fecha(), x=reg[f];
+      $('cuHora').value=x?x.hora:''; $('cuPred').value=x?x.pred:''; $('cuH').value=x?x.h:''; $('cuM').value=x?x.m:''; $('cuN').value=x?x.n:''; total();
+      $('cuInfo').innerHTML=x?`<div class="as-info">Ya hay un conteo de este día: puedes corregirlo.${f<r.hoy?' 🔒 El día ya pasó: te pediremos la clave de editar.':''}</div>`:'' };
+    $('cuFecha').onchange=()=>{ $('cuOtraL').classList.toggle('oculto',$('cuFecha').value!=='otra'); cargar() };
+    $('cuOtra').onchange=cargar; ['cuH','cuM','cuN'].forEach(k=>$(k).oninput=total);
+    box.querySelectorAll('tr[data-f]').forEach(tr=>tr.onclick=()=>{ const f=tr.dataset.f; if(![...$('cuFecha').options].some(o=>o.value===f)){ $('cuFecha').value='otra'; $('cuOtraL').classList.remove('oculto'); $('cuOtra').value=f } else $('cuFecha').value=f; cargar(); window.scrollTo(0,0) });
+    $('cuTipo').querySelectorAll('button').forEach(b=>b.onclick=()=>verCultos(b.dataset.t));
+    $('cuVolver').onclick=()=>pestana('tPanel');
+    $('cuGuardar').onclick=async()=>{ const f=fecha(); if(!f){ aviso('Escoge la fecha',true); return } if(!total()){ aviso('Escribe cuántos asistieron',true); return }
+      cargando(1);
+      try{ const x=await conClave(clave=>llamar('appCultoGuardar',token,{tipo,fecha:f,hora:$('cuHora').value,pred:$('cuPred').value,h:$('cuH').value,m:$('cuM').value,n:$('cuN').value,clave}));
+        if(!x||!revisar(x)) return; aviso(x.msg); verCultos(tipo) }
+      catch(e){ aviso('No se guardó: '+e.message,true) } finally{ cargando(0) } };
+    cargar();
+  }
   async function guardarAsis(){
     const poner=[...AS.marc].filter(id=>!AS.ini.has(id)), quitar=[...AS.ini].filter(id=>!AS.marc.has(id));
     const ninos=$('asNinos')?$('asNinos').value:'';
     cargando(1);
-    try{ const r=await llamar('appAsistenciaGuardar',token,{tipo:AS.tipo,fecha:AS.fecha,servicio:AS.servicio,salon:AS.salon,poner,quitar,nuevos:AS.nuevos,ninos});
-      if(!revisar(r))return; try{localStorage.removeItem(kBorr())}catch(e){} aviso(r.msg); verAsis(AS.tipo,{fecha:AS.fecha,servicio:AS.servicio,salon:AS.salon});
+    try{ const r=await conClave(clave=>llamar('appAsistenciaGuardar',token,{tipo:AS.tipo,fecha:AS.fecha,servicio:AS.servicio,salon:AS.salon,poner,quitar,nuevos:AS.nuevos,ninos,clave}));
+      if(!r||!revisar(r))return; try{localStorage.removeItem(kBorr())}catch(e){} aviso(r.msg); verAsis(AS.tipo,{fecha:AS.fecha,servicio:AS.servicio,salon:AS.salon});
     }catch(e){aviso('No se guardó ('+e.message+'). Tus marcas siguen aquí: vuelve a tocar Guardar.',true)} finally{cargando(0)}
   }
 
@@ -2725,7 +2783,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
   const EST_DESC={'MIEMBRO OFICIAL':'Bautizado y sirve en un ministerio','MIEMBRO ASISTENTE':'Bautizado, no sirve, viene hace más de 6 meses','ASISTENTE':'No bautizado, lleva 3+ meses y sigue viniendo','NUEVO':'Vino por primera vez hace menos de 3 meses','VISITA':'Más de 6 meses en la iglesia y no vino los últimos 3 domingos','AUSENTE':'Entre 3 meses y 1 año sin venir','SIN ASISTENCIA REGISTRADA':'Está en la base pero nunca se ha marcado','TRASLADO':'Se fue a otra iglesia o ciudad (a mano)','DESERCIÓN':'Más de 1 año sin venir','FALLECIDO':'Falleció (a mano)'};
   const EST_ORD=['MIEMBRO OFICIAL','MIEMBRO ASISTENTE','ASISTENTE','NUEVO','VISITA','AUSENTE','SIN ASISTENCIA REGISTRADA','TRASLADO','DESERCIÓN','FALLECIDO'];
   async function verSeguimiento(sync){
-    const box=$('tAsis'); pestana('tAsis'); window.scrollTo(0,0);
+    const box=$('tAsis'); pestana('tAsis'); window.scrollTo(0,0); try{ sessionStorage.setItem('abVista','central') }catch(e){}
     const k='c_central', c=leerJ(k);
     if(c&&c.ok) pintarCentral(c,true); else box.innerHTML='<h2>📊 Central de datos</h2><div class="vacio">Cargando…</div>';
     try{ const r=await llamar('appCentral',token,{}); if(!revisar(r)){ if(!c) pestana('tPanel'); return }
@@ -2751,7 +2809,11 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
         ${pide&&tel&&r.formulario?`<a class="wa" target="_blank" href="https://wa.me/${esc(wa)}?text=${msgHV}">📨 Pedir hoja de vida</a>`:''}
         ${!/F[IÍ]SICA/i.test(p.hv||'')?`<a href="#" data-hvf="${esc(p.id)}">✓ Entregó HV física</a>`:`<a href="#" data-hvq="${esc(p.id)}">↩ Quitar HV física</a>`}
         ${r.admin?`<a href="#" data-imp="${esc(p.id)}">🖨 Hoja de vida</a>`:''}
-        ${selGrupo(p,r)}</div></div>`;
+        <a href="#" data-exc="${esc(p.id)}">${p.exc?'🛡 Excusa: '+esc(p.exc):'🛡 Excusa / defunción'}</a>
+        ${selGrupo(p,r)}</div>
+      <div class="exc-form oculto" id="exc_${esc(p.id)}"><select class="sel-gv"><option value="">— Sin excusa (cuenta normal) —</option>${['Enfermedad','Viaje','Otro','Defunción'].map(m=>`<option${p.exc&&String(p.exc).startsWith(m)?' selected':''}>${m}</option>`).join('')}</select>
+        <input placeholder="¿Cuál? / detalle (opcional)" maxlength="80"><button class="boton" style="width:auto;margin:0;padding:0 14px">Guardar</button>
+        <small>Con excusa, un miembro bautizado no pierde la membresía aunque no venga (por ejemplo, adultos mayores o enfermos). «Defunción» lo pasa a Fallecido.</small></div></div>`;
   }
   function enlazarTarjetas(cont,r){
     cont.querySelectorAll('[data-gv]').forEach(i=>i.onchange=async()=>{ cargando(1);
@@ -2760,6 +2822,15 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
       try{ const x=await llamar('appMarcarHV',token,{id:a.dataset.hvf}); if(revisar(x)){ aviso(x.msg); a.remove() } }catch(er){aviso('Error: '+er.message,true)} finally{cargando(0)} });
     cont.querySelectorAll('[data-hvq]').forEach(a=>a.onclick=async e=>{ e.preventDefault(); if(!a.dataset.ok){ a.dataset.ok=1; a.textContent='¿Seguro? Toca otra vez'; setTimeout(()=>{a.dataset.ok='';a.textContent='↩ Quitar HV física'},4000); return } cargando(1);
       try{ const x=await llamar('appMarcarHV',token,{id:a.dataset.hvq,quitar:1}); if(revisar(x)){ aviso(x.msg); a.remove(); TODOS=null; try{localStorage.removeItem('c_central')}catch(er){} } }catch(er){aviso('Error: '+er.message,true)} finally{cargando(0)} });
+    cont.querySelectorAll('[data-exc]').forEach(a=>a.onclick=e=>{ e.preventDefault(); const f=$('exc_'+a.dataset.exc); if(!f)return; f.classList.toggle('oculto');
+      const sel=f.querySelector('select'), inp=f.querySelector('input'), bt=f.querySelector('button');
+      bt.onclick=async()=>{ const m=sel.value;
+        if(m==='Otro'&&!inp.value.trim()){ aviso('Escribe cuál es el motivo',true); inp.focus(); return }
+        if(m==='Defunción'&&!bt.dataset.ok){ bt.dataset.ok=1; bt.textContent='¿Confirmas? Toca otra vez'; setTimeout(()=>{bt.dataset.ok='';bt.textContent='Guardar'},4000); return }
+        cargando(1);
+        try{ const x=await llamar('appExcusa',token,{id:a.dataset.exc,motivo:m,cual:inp.value.trim()}); if(revisar(x)){ aviso(x.msg); f.classList.add('oculto');
+          a.textContent=m&&m!=='Defunción'?'🛡 Excusa: '+(m==='Otro'?inp.value.trim():m):'🛡 Excusa / defunción'; TODOS=null; try{localStorage.removeItem('c_central')}catch(er){} } }
+        catch(er){aviso('Error: '+er.message,true)} finally{cargando(0)} } });
     cont.querySelectorAll('[data-imp]').forEach(a=>a.onclick=async e=>{ e.preventDefault(); cargando(1);
       try{ const x=await llamar('appImprimirHV',token,{id:a.dataset.imp}); if(revisar(x)){ window.open(x.url,'_blank'); aviso(x.conRespuestas?'Hoja de vida lista':'No tiene formulario: sale el formato para llenar a mano') } }
       catch(er){aviso('Error: '+er.message,true)} finally{cargando(0)} });
@@ -2782,9 +2853,10 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     if(r.totales&&r.totales.length){ h+=`<h3>Asistencia por semana</h3><div class="tabla-sem"><table class="seg-tab"><tr><th>Semana</th><th>7:00</th><th>10:30</th><th>10:30<br>sin rep.</th><th>Jueves</th><th>Grupos</th><th>Niños</th><th>Total<br>únicos</th></tr>`+
       r.totales.map(t=>`<tr><td><b>${fCorta(t.domingo)}</b>${r.admin&&t.quien?`<br><small style="color:var(--suave)">${esc(t.quien)}</small>`:''}</td><td>${t.a7||0}</td><td>${t.a10||0}</td><td>${t.a10solo||0}</td><td>${t.jov||0}</td><td>${t.grp||0}</td><td>${t.ninos||0}${t.ninosEsc&&t.ninosAud?`<br><small style="color:var(--suave)">${t.ninosEsc} esc. + ${t.ninosAud} aud.</small>`:''}</td><td><b>${t.unicos||0}</b></td></tr>`).join('')+
       `</table></div><div class="as-info">«10:30 sin rep.» no cuenta a quien ya vino a las 7:00. «Total únicos» = personas distintas en la semana (7:00, 10:30, jueves y grupos de vida/focales), cada una una sola vez, más los niños: los de la escuela dominical (lista por salón) + los que están en el auditorio con sus papás (el número que escribe quien toma la asistencia).</div>`; }
+    if((r.cultos||[]).length) h+=`<h3>🙏 Ayunos y vigilias</h3><div class="tabla-sem"><table class="seg-tab"><tr><th>Fecha</th><th></th><th>Predicador</th><th>H</th><th>M</th><th>N</th><th>Total</th></tr>${r.cultos.map(x=>`<tr><td><b>${fCorta(x.fecha)}</b>${x.hora?'<br><small style="color:var(--suave)">'+esc(x.hora)+'</small>':''}</td><td>${esc(x.tipo)}</td><td>${esc(x.pred)}</td><td>${x.h}</td><td>${x.m}</td><td>${x.n}</td><td><b>${x.total}</b></td></tr>`).join('')}</table></div>`;
     h+=`<div class="chips" id="segTabs">
         ${(r.porPerder||[]).length?`<button data-t="porPerder">⚠️ Por perder membresía (${r.porPerder.length})</button>`:''}<button data-t="noVuelto" class="on">🔴 No han vuelto (${al['NO HA VUELTO']||r.noVuelto.length})</button><button data-t="pedirHV">🟠 Pedir HV (${al['PEDIR HOJA DE VIDA']||(r.pedirHV||[]).length})</button>
-        <button data-t="nuevos">🟡 Nuevos (${r.nuevos.length})</button><button data-t="sinGrupo">🟢 Sin grupo (${r.sinGrupo.length})</button><button data-t="buscar">🔎 Buscar</button></div>
+        <button data-t="nuevos">🟡 Nuevos (${r.nuevos.length})</button><button data-t="sinGrupo">🟢 Sin grupo (${r.sinGrupo.length})</button>${(r.excusados||[]).length?`<button data-t="excusados">🛡 Excusados (${r.excusados.length})</button>`:''}<button data-t="buscar">🔎 Buscar</button></div>
       ${!r.formulario&&r.admin?'<div class="as-info">Para el botón «Pedir hoja de vida» por WhatsApp, pon el enlace del formulario en HV_FORMULARIO_URL (Servidor.gs).</div>':''}
       <div id="segLista"></div>`;
     box.innerHTML=h;
@@ -2794,7 +2866,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
       catch(er){ aviso('Sigue actualizando en segundo plano; vuelve a abrir en un rato',true) } finally{cargando(0)} };
     const pinta=t=>{ const L=$('segLista');
       if(t==='buscar'||t.startsWith('est:')){ return buscarCentral(r,t.startsWith('est:')?t.slice(4):'') }
-      const ps=r[t]||[]; L.innerHTML=(t==='porPerder'&&ps.length?'<div class="as-info">⚠️ Miembros que llevan más de 2 meses sin venir. Si cumplen 3 meses pasan a <b>Ausente</b> y dejan de contar en la membresía. Llámalos antes.</div>':'')+(ps.length?ps.slice(0,150).map(p=>tarjetaPersona(p,r)).join('')+(ps.length>150?`<div class="as-info">Mostrando 150 de ${ps.length}. Usa 🔎 Buscar.</div>`:''):'<div class="vacio">Nadie en esta lista. 🙌</div>');
+      const ps=r[t]||[]; L.innerHTML=(t==='porPerder'&&ps.length?'<div class="as-info">⚠️ Miembros que llevan más de 2 meses sin venir. Si cumplen 3 meses pasan a <b>Ausente</b> y dejan de contar en la membresía. Llámalos antes. Si no vienen por enfermedad, viaje u otro motivo, toca <b>🛡 Excusa</b> y no pierden la membresía.</div>':t==='excusados'&&ps.length?'<div class="as-info">🛡 Miembros que no pierden la membresía aunque no vengan (enfermedad, viaje u otro motivo). Para quitar la excusa, ábrela y escoge «Sin excusa».</div>':'')+(ps.length?ps.slice(0,150).map(p=>tarjetaPersona(p,r)).join('')+(ps.length>150?`<div class="as-info">Mostrando 150 de ${ps.length}. Usa 🔎 Buscar.</div>`:''):'<div class="vacio">Nadie en esta lista. 🙌</div>');
       enlazarTarjetas(L,r) };
     $('segTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ $('segTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); pinta(b.dataset.t) });
     box.querySelectorAll('[data-est]').forEach(b=>b.onclick=()=>{ $('segTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.t==='buscar')); pinta('est:'+b.dataset.est);
@@ -2813,7 +2885,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     $('cQ').oninput=pintar;
     $('cEst').querySelectorAll('button').forEach(b=>b.onclick=()=>{ est=b.dataset.e; $('cEst').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); pintar() });
     if(!TODOS){ try{ const x=await llamar('appCentral',token,{todos:1}); if(!revisar(x))return;
-      TODOS=x.todos.map(a=>({id:a[0],n:a[1],estado:a[2],alerta:a[3],hv:a[4],ult:a[5],tel:a[6],grupo:a[7],bau:a[8],sirve:a[9],veces:a[10]})) }catch(e){ $('cRes').innerHTML='<div class="vacio">No se pudo cargar: '+esc(e.message)+'</div>'; return } }
+      TODOS=x.todos.map(a=>({id:a[0],n:a[1],estado:a[2],alerta:a[3],hv:a[4],ult:a[5],tel:a[6],grupo:a[7],bau:a[8],sirve:a[9],veces:a[10],exc:a[11]||''})) }catch(e){ $('cRes').innerHTML='<div class="vacio">No se pudo cargar: '+esc(e.message)+'</div>'; return } }
     pintar();
   }
 
@@ -3247,7 +3319,13 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     aplicarUsuario();
     if(!usuario||!info.publico&&!esLider()){ pestana('tLideres'); return }
     if(primera){ PESTANAS.forEach(t=>$(t).classList.toggle('oculto',t!=='tInicio'));
-      document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==='tInicio')) }
+      document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==='tInicio'));
+      // 🔄 al recargar, vuelve a la sección donde estaba (no siempre a Inicio)
+      let v=''; try{ v=sessionStorage.getItem('abVista')||'' }catch(e){}
+      const lider=usuario&&esLider()&&!usuario.soloMiembro;
+      if(v==='central'&&usuario&&usuario.asis&&usuario.asis.seguimiento){ setTimeout(verSeguimiento,0); return }
+      if(['tCalendario','tPlan','tRec'].includes(v)){ setTimeout(()=>pestana(v),0); return }
+      if(lider&&v&&!['tInicio','tLideres'].includes(v)){ setTimeout(()=>pestana(['tNovedades'].includes(v)?v:'tPanel'),0); return } }
     if(!$('tInicio').classList.contains('oculto')) verInicio(r.proximos||undefined);
   }
   (async function(){
