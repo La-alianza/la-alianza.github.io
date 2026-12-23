@@ -2651,6 +2651,8 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
       // si ya empezó a marcar con la lista guardada, se conservan sus marcas
       const yaMarco=AS&&AS.sinRed&&(AS.marc.size||AS.nuevos.length)?{marc:AS.marc,nuevos:AS.nuevos,q:AS.q,filtro:AS.filtro}:null;
       armar(r,true);
+      // 10:30 sin marcar todavía: vienen marcados los de las 7:00 (se desmarca a los que se fueron)
+      if(r.pre7&&r.pre7.length){ r.pre7.forEach(id=>AS.marc.add(id)); AS.pre7=r.pre7.slice() }
       const habia=aplicarBorrador();
       if(yaMarco){ yaMarco.marc.forEach(id=>AS.marc.add(id)); AS.nuevos=yaMarco.nuevos; AS.q=yaMarco.q; AS.filtro=yaMarco.filtro }
       if(habia) aviso('Recuperamos lo que habías marcado sin guardar ✓');
@@ -2669,6 +2671,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     if(ni) h+=`<div class="chips" id="asSalon">${AS.salones.map(s=>`<button data-sa="${esc(s)}" class="${s===AS.salon?'on':''}">${esc(s)}</button>`).join('')}</div>`;
     if(ni&&!AS.salon){ box.innerHTML=h+'<div class="vacio">Escoge tu salón.</div>'; enlazarAsisCab(); return }
     h+=`<div class="as-info">${AS.sinRed?'⏳ Cargando las marcas de este servicio… ya puedes ir marcando.':AS.reg&&AS.reg.quien?`Tomada por <b>${esc(AS.reg.quien)}</b>${AS.reg.cuando?' · '+esc(AS.reg.cuando):''}`:'Todavía nadie ha tomado esta lista.'}</div>
+      ${AS.pre7&&!AS.ini.size?`<div class="as-info" style="background:#eef6ea;color:#2d5a1e;padding:8px 10px;border-radius:10px">✅ Vienen marcados los <b>${AS.pre7.length}</b> que estuvieron a las 7:00. Desmarca a los que se fueron y marca a los que llegaron. No queda nada guardado hasta que toques <b>Guardar</b>. · <a href="#" id="asQuitar7">Quitar a todos los de las 7:00</a></div>`:''}
       ${AS.bloq?'<div class="as-info" style="background:#fdeaea;color:#8a1c1c">🔒 Esta lista ya se cerró (el día del servicio ya pasó). Puedes verla; para cambiarla te pediremos la clave de editar.</div>':''}
       <input class="as-busca" id="asQ" placeholder="🔍 Buscar por nombre…" value="${esc(AS.q)}" autocomplete="off">`;
     if(!ni) h+=`<div class="chips" id="asFil"><button data-f="frec" class="${AS.filtro==='frec'?'on':''}">${AS.tipo==='jovenes'?'Jóvenes':'Los que vienen'}</button><button data-f="todos" class="${AS.filtro==='todos'?'on':''}">Todos</button><button data-f="marc" class="${AS.filtro==='marc'?'on':''}">Marcados</button></div>`;
@@ -2679,6 +2682,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
       <button class="boton" id="asGuardar">Guardar (<span id="asCuenta">0</span>)</button></div>`;
     box.innerHTML=h; enlazarAsisCab(); pintarLista();
     $('asQ').oninput=()=>{ AS.q=$('asQ').value; pintarLista() };
+    if($('asQuitar7')) $('asQuitar7').onclick=e=>{ e.preventDefault(); AS.pre7.forEach(id=>AS.marc.delete(id)); AS.pre7=null; pintarAsis() };
     if($('asFil')) $('asFil').querySelectorAll('button').forEach(b=>b.onclick=()=>{ AS.filtro=b.dataset.f; $('asFil').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); pintarLista() });
     $('asNuevo').onclick=()=>{ $('asNvBox').classList.remove('oculto'); $('asNvN').focus() };
     const agregarNv=()=>{ const n=$('asNvN').value.trim(); if(!n)return; if(AS.nuevos.some(x=>norm(x)===norm(n))){aviso('Ya lo agregaste');return} AS.nuevos.push(n); guardarBorrador(); $('asNvN').value=''; $('asNvBox').classList.add('oculto'); pintarLista(); aviso('Agregado: '+n) };
@@ -2764,7 +2768,7 @@ async function pubDibujar(spec,alto,datos,foto,logos,escala){
     const poner=[...AS.marc].filter(id=>!AS.ini.has(id)), quitar=[...AS.ini].filter(id=>!AS.marc.has(id));
     const ninos=$('asNinos')?$('asNinos').value:'';
     cargando(1);
-    try{ const r=await conClave(clave=>llamar('appAsistenciaGuardar',token,{tipo:AS.tipo,fecha:AS.fecha,servicio:AS.servicio,salon:AS.salon,poner,quitar,nuevos:AS.nuevos,ninos,clave}));
+    try{ const r=await conClave(clave=>llamar('appAsistenciaGuardar',token,{tipo:AS.tipo,fecha:AS.fecha,servicio:AS.servicio,salon:AS.salon,poner,quitar,nuevos:AS.nuevos,ninos,clave,pre7:AS.ini.size?[]:(AS.pre7||[]).filter(id=>AS.marc.has(id))}));
       if(!r||!revisar(r))return; try{localStorage.removeItem(kBorr())}catch(e){} aviso(r.msg); verAsis(AS.tipo,{fecha:AS.fecha,servicio:AS.servicio,salon:AS.salon});
     }catch(e){aviso('No se guardó ('+e.message+'). Tus marcas siguen aquí: vuelve a tocar Guardar.',true)} finally{cargando(0)}
   }
