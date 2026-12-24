@@ -193,6 +193,22 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   .anuncio .ic svg{width:16px;height:16px}
   .anuncio b{display:block;font-size:14px;font-weight:900;color:#5b4a00}
   .anuncio p{margin:2px 0 0;font-size:13px;color:#6b5d26;white-space:pre-line}
+  .an-vid{margin-top:8px}.an-vid iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000;display:block}
+  .an-play{font:inherit;font-weight:900;font-size:14px;border:0;border-radius:10px;padding:10px 16px;background:var(--naranja);color:#fff;cursor:pointer}
+  .an-vistas{margin-top:8px;font-size:12.5px;color:#6b5d26}.an-vistas summary{cursor:pointer;font-weight:800}.an-vistas p{margin:4px 0 0}
+  .mx{position:fixed;inset:0;z-index:50;background:#17131f;color:#fff;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 12px) 16px 30px}
+  .mx-cab{display:flex;gap:12px;align-items:center;margin-bottom:14px}.mx-cab b{display:block;font-size:17px}.mx-cab small{color:#b9b0cc;font-size:12px}
+  .mx-x{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:#2c2538;color:#fff;font-size:16px}
+  .mx-carga{padding:40px 0;text-align:center;color:#d8cfe8}.mx-nota{background:#3a2e12;color:#f3d98b;border-radius:10px;padding:8px 10px;font-size:12.5px;margin-bottom:10px}
+  .mx-tr{display:flex;align-items:center;gap:10px;background:#221c2d;border-radius:14px;padding:10px 12px}.mx-tr button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--naranja);color:#fff;font-size:18px}
+  .mx-tr button#mxIni{background:#3a3248;width:36px;height:36px;font-size:14px}.mx-tr input{flex:1;accent-color:var(--naranja)}.mx-tr span{font-size:12px;color:#d8cfe8;font-variant-numeric:tabular-nums;min-width:78px;text-align:right}
+  .mx-canales{display:flex;gap:8px;overflow-x:auto;margin-top:14px;padding-bottom:6px}
+  .mx-ch{flex:1 0 64px;background:#221c2d;border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:10px;min-width:64px}
+  .mx-n{font-size:11px;font-weight:800;text-align:center;line-height:1.2;min-height:28px}
+  .mx-f{writing-mode:vertical-lr;direction:rtl;width:34px;height:190px;accent-color:var(--naranja)}
+  .mx-bt{display:flex;gap:4px}.mx-bt button{width:28px;height:28px;border-radius:8px;border:0;background:#3a3248;color:#fff;font-weight:900;font-size:12px}
+  .mx-bt button[data-m].on{background:#c0392b}.mx-bt button[data-s].on{background:#d4a514;color:#222}
+  .mx-ayuda{font-size:12px;color:#b9b0cc;margin-top:14px;line-height:1.5}
   .anuncio a{display:inline-block;margin-top:6px;font-size:13px;font-weight:800;color:var(--naranja);text-decoration:none}
 
   /* ---------- lista con fecha al lado */
@@ -1608,10 +1624,15 @@ return { PitchShifter: PitchShifter };
           <div class="det">${detalle(sig)}</div>
           ${esLider()?'':`<button class="agregar" id="btnSuscribir">${ICO_CAL}Agregar el calendario de la iglesia</button>`}</div></div>`; }
       (r.anuncios||[]).forEach(a=>{ html+=`<div class="anuncio"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></div>
-        <div class="col">${a.titulo?`<b>${esc(a.titulo)}</b>`:''}${a.mensaje?`<p>${esc(a.mensaje)}</p>`:''}${a.enlace?`<a target="_blank" href="${esc(a.enlace)}">Ver más →</a>`:''}</div></div>` });
+        <div class="col">${a.titulo?`<b>${esc(a.titulo)}</b>`:''}${a.mensaje?`<p>${esc(a.mensaje)}</p>`:''}${a.enlace?`<a target="_blank" href="${esc(a.enlace)}">Ver más →</a>`:''}
+        ${a.video?`<div class="an-vid" data-vid="${esc(a.video)}" data-clave="${esc(a.clave||'')}"><button class="an-play">▶ Ver el video</button></div>`:''}
+        ${a.video&&r.vistas?(v=>`<details class="an-vistas"><summary>👁 Lo han visto ${v.n} persona${v.n===1?'':'s'}${v.pub?' · '+v.pub+' sin iniciar sesión':''}</summary>${v.nombres.length?'<p>'+v.nombres.map(esc).join(' · ')+'</p>':'<p>Todavía nadie.</p>'}</details>`)(r.vistas[a.clave]||{n:0,nombres:[],pub:0}):''}</div></div>` });
       if(r.versiculo&&r.versiculo.texto) html+=`<a class="vdd" target="_blank" href="${esc(r.versiculo.url)}"><div class="vdd-eti">Versículo del día</div>
         <div class="vdd-txt">${esc(r.versiculo.texto)}</div><div class="vdd-ref">${esc(r.versiculo.ref)}${r.versiculo.version?' · '+esc(r.versiculo.version):''}<span>Leer ›</span></div></a>`;
-      setTimeout(()=>{ if($('btnSuscribir')) $('btnSuscribir').onclick=verSuscribir; if($('irSet')) $('irSet').onclick=()=>verSets('tInicio') },0);
+      setTimeout(()=>{ document.querySelectorAll('.an-vid').forEach(d=>{ const b=d.querySelector('.an-play'); if(b) b.onclick=()=>{
+          d.innerHTML=`<iframe src="https://drive.google.com/file/d/${encodeURIComponent(d.dataset.vid)}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+          if(d.dataset.clave&&token) llamar('appAnuncioVisto',token,{clave:d.dataset.clave}).catch(()=>{}) } });
+        if($('btnSuscribir')) $('btnSuscribir').onclick=verSuscribir; if($('irSet')) $('irSet').onclick=()=>verSets('tInicio') },0);
       if(r.servicios&&r.servicios.items&&r.servicios.items.length){ const dd=deClave(r.servicios.domingo), esHoy=r.servicios.domingo===r.hoy;
         const tit=s=>String(s).toLowerCase().replace(/(^|\s)(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
         html+=`<div class="mserv"><div class="mserv-eti">🙋 Mis servicios esta semana</div>
@@ -2003,6 +2024,74 @@ return { PitchShifter: PitchShifter };
     const bin=atob(x.b64), a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i);
     return (setAudios[id]=URL.createObjectURL(new Blob([a],{type:x.mime})));
   }
+  // 🎚 CONSOLA DE ENSAYO: la canción por grupos (click y guía, batería, bajo, guitarras, teclados, voces) con fader, mute y solo.
+  //    La primera vez se descarga; queda guardada en el celular y la próxima vez abre al instante.
+  let MX=null;
+  async function mxBajar(id){
+    const k='https://ensayo.local/'+id; let cache=null;
+    try{ cache=await caches.open('ensayo-v1'); const r=await cache.match(k); if(r) return await r.arrayBuffer() }catch(e){}
+    const x=await llamar('appSecAudio',token,id); if(!revisar(x)) throw new Error('No se pudo cargar el audio');
+    const bin=atob(x.b64), a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i);
+    try{ if(cache) await cache.put(k,new Response(a,{headers:{'Content-Type':x.mime}})) }catch(e){}
+    return a.buffer;
+  }
+  // 🧹 en el celular se guardan máximo las últimas 6 canciones abiertas en la consola; las más viejas se borran solas
+  const MX_MAX=6;
+  async function mxRecordar(c){
+    let L=[]; try{ L=JSON.parse(localStorage.getItem('mx_canciones')||'[]') }catch(e){}
+    L=L.filter(x=>x.id!==c.id); L.unshift({id:c.id,ens:c.ens.map(g=>g.id)});
+    const sobran=L.slice(MX_MAX); L=L.slice(0,MX_MAX);
+    try{ localStorage.setItem('mx_canciones',JSON.stringify(L)) }catch(e){}
+    if(sobran.length) try{ const cache=await caches.open('ensayo-v1'); for(const x of sobran) for(const id of x.ens) await cache.delete('https://ensayo.local/'+id) }catch(e){}
+  }
+  async function mxBorrarTodo(){ try{ await caches.delete('ensayo-v1') }catch(e){} try{ localStorage.removeItem('mx_canciones') }catch(e){} }
+  async function mxEspacio(){ try{ const cache=await caches.open('ensayo-v1'); let t=0; for(const r of await cache.keys()){ const x=await cache.match(r); t+=(await x.blob()).size } return t }catch(e){ return 0 } }
+  function mxCerrar(){ if(!MX) return; mxParar(true); try{MX.ctx.close()}catch(e){} MX.el.remove(); MX=null; document.body.style.overflow='' }
+  function mxPos(){ return MX.play?Math.min(MX.dur,MX.ctx.currentTime-MX.t0):MX.pos }
+  function mxParar(guardar){ if(!MX) return; if(MX.play&&guardar!==false) MX.pos=mxPos(); (MX.src||[]).forEach(s=>{try{s.stop()}catch(e){}}); MX.src=[]; MX.play=false; }
+  function mxTocar(){
+    const desde=MX.pos>=MX.dur-0.2?0:MX.pos; MX.ctx.resume();
+    const t=MX.ctx.currentTime+0.08; MX.src=MX.g.map(g=>{ const s=MX.ctx.createBufferSource(); s.buffer=g.buf; s.connect(g.nodo); s.start(t,desde); return s });
+    MX.t0=t-desde; MX.play=true; MX.src[0].onended=()=>{ if(MX&&MX.play&&mxPos()>=MX.dur-0.3){ MX.play=false; MX.pos=0; mxPintarBoton() } };
+  }
+  function mxGanancias(){ const solo=MX.g.some(g=>g.solo); MX.g.forEach(g=>{ const on=solo?g.solo:!g.mute; g.nodo.gain.setTargetAtTime(on?g.vol*g.vol:0,MX.ctx.currentTime,0.02) }) }
+  function mxPintarBoton(){ const b=MX&&MX.el.querySelector('#mxPlay'); if(b) b.textContent=MX.play?'⏸':'▶' }
+  const mxT=x=>{ x=Math.max(0,x|0); return (x/60|0)+':'+String(x%60).padStart(2,'0') };
+  async function abrirConsola(c){
+    mxCerrar(); const el=document.createElement('div'); el.className='mx'; document.body.appendChild(el); document.body.style.overflow='hidden';
+    MX={el,c,g:[],pos:0,play:false,src:[]};
+    el.innerHTML=`<div class="mx-cab"><button class="mx-x" id="mxX">✕</button><div><b>${esc(c.titulo)}</b><small>${esc([c.tonoOrig||c.tono,c.bpm?c.bpm+' BPM':''].filter(Boolean).join(' · '))} · consola de ensayo</small></div></div>
+      <div class="mx-carga" id="mxCarga">Preparando… 0 de ${c.ens.length} grupos</div>`;
+    el.querySelector('#mxX').onclick=mxCerrar;
+    try{
+      const ctx=MX.ctx=new (window.AudioContext||window.webkitAudioContext)(); const master=ctx.createGain(), lim=ctx.createDynamicsCompressor(); lim.threshold.value=-3; lim.knee.value=0; lim.ratio.value=20; lim.attack.value=0.002; lim.release.value=0.1; master.connect(lim); lim.connect(ctx.destination);   // limitador: al subir todo no satura
+      let k=0; const bufs=await Promise.all(c.ens.map(async g=>{ const ab=await mxBajar(g.id); const buf=await new Promise((ok,mal)=>ctx.decodeAudioData(ab,ok,mal)); if(MX&&MX.el===el) el.querySelector('#mxCarga').textContent=`Preparando… ${++k} de ${c.ens.length} grupos`; return buf }));
+      if(!MX||MX.el!==el) return;
+      MX.g=c.ens.map((g,i)=>{ const nodo=ctx.createGain(); nodo.connect(master); return {n:g.n,buf:bufs[i],nodo,vol:1,mute:false,solo:false} });
+      MX.dur=Math.max(...bufs.map(b=>b.duration)); mxGanancias(); mxRecordar(c);
+      const ICO={'Click y guía':'⏱','Batería':'🥁','Bajo':'🎸','Guitarras':'🎸','Teclados y pads':'🎹','Voces':'🎤'};
+      el.innerHTML=`<div class="mx-cab"><button class="mx-x" id="mxX">✕</button><div><b>${esc(c.titulo)}</b><small>${esc([c.tonoOrig||c.tono,c.bpm?c.bpm+' BPM':''].filter(Boolean).join(' · '))} · consola de ensayo</small></div></div>
+        ${c.st?'<div class="mx-nota">Suena en el tono original ('+esc(c.tonoOrig||'')+'). En el set va en '+esc(c.tono)+'.</div>':''}
+        <div class="mx-tr"><button id="mxPlay">▶</button><button id="mxIni" title="Al inicio">⏮</button><input type="range" id="mxBar" min="0" max="${MX.dur.toFixed(1)}" step="0.1" value="0"><span id="mxTiempo">0:00 / ${mxT(MX.dur)}</span></div>
+        <div class="mx-canales">${MX.g.map((g,i)=>`<div class="mx-ch"><div class="mx-n">${ICO[g.n]||'🎵'} ${esc(g.n)}</div>
+          <input type="range" class="mx-f" data-i="${i}" min="0" max="1.25" step="0.01" value="1">
+          <div class="mx-bt"><button data-m="${i}">M</button><button data-s="${i}">S</button></div></div>`).join('')}</div>
+        <p class="mx-ayuda"><b>M</b> silencia ese grupo (por ejemplo, quita el bajo si eres el bajista). <b>S</b> deja sonar solo ese grupo.<br>
+          📦 Este celular guarda solo las últimas ${MX_MAX} canciones que abriste, para que abran al instante; las más viejas se borran solas. <span id="mxEsp"></span> · <a href="#" id="mxBorrar" style="color:#f3d98b">Borrar todas</a></p>`;
+      mxEspacio().then(t=>{ const e=el.querySelector('#mxEsp'); if(e&&t) e.textContent='Ocupan '+(t/1048576).toFixed(0)+' MB ahora.' });
+      el.querySelector('#mxBorrar').onclick=async ev=>{ ev.preventDefault(); await mxBorrarTodo(); aviso('Listo: se borraron las canciones guardadas en este celular'); const e=el.querySelector('#mxEsp'); if(e) e.textContent='Ocupan 0 MB ahora.' };
+      el.querySelector('#mxX').onclick=mxCerrar;
+      el.querySelector('#mxPlay').onclick=()=>{ MX.play?mxParar():mxTocar(); mxPintarBoton() };
+      el.querySelector('#mxIni').onclick=()=>{ const p=MX.play; mxParar(); MX.pos=0; if(p) mxTocar(); };
+      const bar=el.querySelector('#mxBar'); let arrastrando=false;
+      bar.oninput=()=>{ arrastrando=true; el.querySelector('#mxTiempo').textContent=mxT(+bar.value)+' / '+mxT(MX.dur) };
+      bar.onchange=()=>{ const p=MX.play; mxParar(); MX.pos=+bar.value; if(p) mxTocar(); arrastrando=false };
+      el.querySelectorAll('.mx-f').forEach(f=>f.oninput=()=>{ MX.g[+f.dataset.i].vol=+f.value; mxGanancias() });
+      el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ const g=MX.g[+b.dataset.m]; g.mute=!g.mute; b.classList.toggle('on',g.mute); mxGanancias() });
+      el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ const g=MX.g[+b.dataset.s]; g.solo=!g.solo; b.classList.toggle('on',g.solo); mxGanancias() });
+      const tick=()=>{ if(!MX||MX.el!==el) return; if(!arrastrando){ const p=mxPos(); bar.value=p; el.querySelector('#mxTiempo').textContent=mxT(p)+' / '+mxT(MX.dur) } requestAnimationFrame(tick) }; tick();
+    }catch(e){ if(MX&&MX.el===el) el.querySelector('#mxCarga').innerHTML='No se pudo cargar: '+esc(e.message)+'<br><br><button class="boton sec" onclick="this.closest(\'.mx\').remove();document.body.style.overflow=\'\'">Cerrar</button>' }
+  }
   let stCtx=null, stActual=null;
   function pararTono(){ if(stActual){ try{stActual.sh.disconnect()}catch(e){} stActual=null; } }
   async function tocarEnTono(id,st,cont){
@@ -2031,7 +2120,7 @@ return { PitchShifter: PitchShifter };
     const hoyS=clave(new Date());
     const tarjeta=s=>`<div class="set-c"${s.domingo<hoyS?' style="opacity:.85"':''}><h4>${esc(dlg(s.domingo))}</h4><small>${esc(s.nombre)}${s.quien?' · armado por '+esc(s.quien):''}</small>`+
       s.canciones.map((c,i)=>c.vivo?`<div class="set-f"><span class="n">${i+1}</span><div class="col"><b>🎚 ${esc(c.titulo)}</b><span>Click y pad · ${esc(c.tono)} · ${esc(c.bpm)} BPM · ${esc(c.min)} min</span></div></div>`:`<div class="set-f"><span class="n">${i+1}</span><div class="col"><b>${esc(c.titulo)}</b><span>${esc([c.st?c.tonoOrig+' → '+c.tono:c.tono,c.bpm?c.bpm+' BPM':''].filter(Boolean).join(' · '))}${c.st&&c.pre?' · la premezcla está en el tono original':''}${c.off&&c.off.length?'<br>🔇 En mute: '+esc(c.off.join(', ')):''}</span>
-        ${c.pre?(setAudios[c.pre]?`<audio controls src="${setAudios[c.pre]}"></audio>`:`<button class="oir" data-oir="${esc(c.pre)}">▶ Escuchar premezcla${c.st?' (tono original)':''}</button>`)+(c.st?`<div data-trc><button class="oir" data-tr="${esc(c.pre)}" data-st="${c.st}" style="background:#2f5d8a">🎚 Escuchar en ${esc(c.tono)} (${c.st>0?'+':''}${c.st})</button></div>`:''):'<span><br>Sin premezcla todavía</span>'}</div></div>`).join('')+
+        ${c.pre?(setAudios[c.pre]?`<audio controls src="${setAudios[c.pre]}"></audio>`:`<button class="oir" data-oir="${esc(c.pre)}">▶ Escuchar premezcla${c.st?' (tono original)':''}</button>`)+(c.st?`<div data-trc><button class="oir" data-tr="${esc(c.pre)}" data-st="${c.st}" style="background:#2f5d8a">🎚 Escuchar en ${esc(c.tono)} (${c.st>0?'+':''}${c.st})</button></div>`:''):'<span><br>Sin premezcla todavía</span>'}${(c.ens||[]).length?`<button class="oir" data-mix="${esc(c.id)}" style="background:#4b2a78;margin-top:6px">🎚 Consola de ensayo (${c.ens.length} grupos)</button>`:''}</div></div>`).join('')+
       (s.musicos&&s.musicos.length?`<small style="display:block;margin-top:6px">🎸 Músicos: ${esc(s.musicos.join(', '))}</small>`:'')+
       (usuario.admin&&s.rpp?`<a class="boton-mini" style="display:block;text-align:center;text-decoration:none" target="_blank" href="https://drive.google.com/uc?export=download&id=${esc(s.rpp)}">⬇️ Descargar el .RPP</a>
         ${s.als?`<a class="boton-mini" style="display:block;text-align:center;text-decoration:none;background:#2f5d8a;margin-top:6px" target="_blank" href="https://drive.google.com/uc?export=download&id=${esc(s.als)}">⬇️ Descargar para Ableton (.als)</a>`:''}
@@ -2094,6 +2183,7 @@ return { PitchShifter: PitchShifter };
       if(!b.dataset.ok){ b.dataset.ok='1'; b.textContent='¿Seguro? Toca otra vez para eliminar'; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.ok; b.textContent='🗑 Eliminar este set'; } },4000); return; }
       cargando(1); try{ const x=await llamar('appSecEliminar',token,b.dataset.borrar); if(!revisar(x))return; aviso(x.msg); setVista=null; limpiar(); await verSets(); }catch(e){aviso(e.message,1)} finally{cargando(0)} });
     box.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>tocarEnTono(b.dataset.tr,+b.dataset.st,b.parentNode));
+    box.querySelectorAll('[data-mix]').forEach(b=>b.onclick=()=>{ let c=null; (r.sets||[]).some(st=>(c=(st.canciones||[]).find(x=>x.id===b.dataset.mix))); if(c) abrirConsola(c) });
     box.querySelectorAll('[data-oir]').forEach(b=>b.onclick=async()=>{ const id=b.dataset.oir;
       try{ if(!setAudios[id]){ b.disabled=true; b.textContent='Cargando audio…';
           const x=await llamar('appSecAudio',token,id); if(!revisar(x)){ b.disabled=false; b.textContent='▶ Escuchar premezcla'; return }
