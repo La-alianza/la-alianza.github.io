@@ -193,6 +193,7 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   .anuncio .ic svg{width:16px;height:16px}
   .anuncio b{display:block;font-size:14px;font-weight:900;color:#5b4a00}
   .anuncio p{margin:2px 0 0;font-size:13px;color:#6b5d26;white-space:pre-line}
+  .an-yt{width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}.an-yt iframe{width:100%;height:100%;border:0;display:block}
   .an-vid{margin-top:8px}.an-vid iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000;display:block}
   .an-play{font:inherit;font-weight:900;font-size:14px;border:0;border-radius:10px;padding:10px 16px;background:var(--naranja);color:#fff;cursor:pointer}
   .an-vistas{margin-top:8px;font-size:12.5px;color:#6b5d26}.an-vistas summary{cursor:pointer;font-weight:800}.an-vistas p{margin:4px 0 0}
@@ -1626,10 +1627,11 @@ return { PitchShifter: PitchShifter };
       (r.anuncios||[]).forEach(a=>{ html+=`<div class="anuncio"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></div>
         <div class="col">${a.titulo?`<b>${esc(a.titulo)}</b>`:''}${a.mensaje?`<p>${esc(a.mensaje)}</p>`:''}${a.enlace?`<a target="_blank" href="${esc(a.enlace)}">Ver más →</a>`:''}
         ${a.video?`<div class="an-vid" data-vid="${esc(a.video)}" data-clave="${esc(a.clave||'')}"><button class="an-play">▶ Ver el video</button></div>`:''}
-        ${a.video&&r.vistas?(v=>`<details class="an-vistas"><summary>👁 Lo han visto ${v.n} persona${v.n===1?'':'s'}${v.pub?' · '+v.pub+' sin iniciar sesión':''}</summary>${v.nombres.length?'<p>'+v.nombres.map(esc).join(' · ')+'</p>':'<p>Todavía nadie.</p>'}</details>`)(r.vistas[a.clave]||{n:0,nombres:[],pub:0}):''}</div></div>` });
+        ${a.yt?`<div class="an-vid"><div class="an-yt" data-yt="${esc(a.yt)}" data-clave="${esc(a.clave||'')}"></div></div>`:''}
+        ${(a.video||a.yt)&&r.vistas?(v=>`<details class="an-vistas"><summary>👁 Lo han visto ${v.n} persona${v.n===1?'':'s'}${v.pub?' · '+v.pub+' sin iniciar sesión':''}</summary>${v.nombres.length?'<p>'+v.nombres.map(esc).join(' · ')+'</p>':'<p>Todavía nadie.</p>'}</details>`)(r.vistas[a.clave]||{n:0,nombres:[],pub:0}):''}</div></div>` });
       if(r.versiculo&&r.versiculo.texto) html+=`<a class="vdd" target="_blank" href="${esc(r.versiculo.url)}"><div class="vdd-eti">Versículo del día</div>
         <div class="vdd-txt">${esc(r.versiculo.texto)}</div><div class="vdd-ref">${esc(r.versiculo.ref)}${r.versiculo.version?' · '+esc(r.versiculo.version):''}<span>Leer ›</span></div></a>`;
-      setTimeout(()=>{ document.querySelectorAll('.an-vid').forEach(d=>{ const b=d.querySelector('.an-play'); if(b) b.onclick=()=>{
+      setTimeout(()=>{ if(document.querySelector('.an-yt')) ponerYouTube(); document.querySelectorAll('.an-vid').forEach(d=>{ const b=d.querySelector('.an-play'); if(b) b.onclick=()=>{
           d.innerHTML=`<iframe src="https://drive.google.com/file/d/${encodeURIComponent(d.dataset.vid)}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
           if(d.dataset.clave&&token) llamar('appAnuncioVisto',token,{clave:d.dataset.clave}).catch(()=>{}) } });
         if($('btnSuscribir')) $('btnSuscribir').onclick=verSuscribir; if($('irSet')) $('irSet').onclick=()=>verSets('tInicio') },0);
@@ -2023,6 +2025,16 @@ return { PitchShifter: PitchShifter };
     const x=await llamar('appSecAudio',token,id); if(!revisar(x)) throw new Error('No se pudo cargar el audio');
     const bin=atob(x.b64), a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i);
     return (setAudios[id]=URL.createObjectURL(new Blob([a],{type:x.mime})));
+  }
+  // ▶ videos de YouTube en los anuncios: el reproductor sale de una vez; cuando alguien le da play se cuenta como «visto»
+  function ponerYouTube(){
+    const armar=()=>document.querySelectorAll('.an-yt:not([data-listo])').forEach(d=>{ d.dataset.listo=1; let contado=false;
+      const div=document.createElement('div'); d.appendChild(div);
+      new YT.Player(div,{videoId:d.dataset.yt,width:'100%',height:'100%',playerVars:{rel:0,modestbranding:1,playsinline:1},
+        events:{onStateChange:e=>{ if(e.data===1&&!contado&&d.dataset.clave&&token){ contado=true; llamar('appAnuncioVisto',token,{clave:d.dataset.clave}).catch(()=>{}) } }}}) });
+    if(window.YT&&YT.Player) return armar();
+    const prev=window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady=()=>{ prev&&prev(); armar() };
+    if(!document.getElementById('ytApi')){ const sc=document.createElement('script'); sc.id='ytApi'; sc.src='https://www.youtube.com/iframe_api'; document.head.appendChild(sc) }
   }
   // 🎚 CONSOLA DE ENSAYO: la canción por grupos (click y guía, batería, bajo, guitarras, teclados, voces) con fader, mute y solo.
   //    La primera vez se descarga; queda guardada en el celular y la próxima vez abre al instante.
