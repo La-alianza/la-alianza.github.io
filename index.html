@@ -2063,6 +2063,7 @@ return { PitchShifter: PitchShifter };
       <button class="boton" id="vdOk">Entendido, entrar</button><button class="boton sec" id="vdNo">Ahora no</button></div>`;
     VD={el}; el.querySelector('#vdNo').onclick=cerrar;
     el.querySelector('#vdOk').onclick=async()=>{
+      if(VD.entrando) return; VD.entrando=true;   // evita que un doble toque abra dos llamadas
       el.innerHTML='<div class="vd-aviso"><p>Conectando…</p></div>';
       try{
         const [x]=await Promise.all([llamar('appVideoEntrar',token,{ministerio}),vdCargarSdk()]);
@@ -2073,6 +2074,8 @@ return { PitchShifter: PitchShifter };
   }
   async function vdUnirse(x,el,cerrar){
     const D=window.Daily||window.DailyIframe;
+    // si quedó una llamada anterior abierta (un intento que falló o un doble toque), se cierra antes de crear la nueva
+    try{ const previa=D.getCallInstance&&D.getCallInstance(); if(previa){ try{ await previa.leave() }catch(e){} await previa.destroy() } }catch(e){}
     const call=D.createCallObject({subscribeToTracksAutomatically:true}); Object.assign(VD,{call,x,visible:x.admin||x.coord,sinCam:false,pulso:null});
     el.innerHTML=`<div class="vd-cab"><b>📹 ${esc(x.ministerio)}</b>${x.admin?'<span class="vd-rol">Administrador · ves a todos</span>':'<span class="vd-ojo">🔴 El administrador te ve</span>'}</div>
       <div class="vd-grid" id="vdGrid"></div><div class="vd-otros" id="vdOtros"></div>
@@ -2111,7 +2114,8 @@ return { PitchShifter: PitchShifter };
       aviso(VD.sinCam?'El administrador te permitió apagar la cámara':'El administrador pidió que vuelvas a encender la cámara') });
     call.on('camera-error',()=>{ if(!x.admin&&!VD.sinCam){ aviso('Para estar en esta reunión necesitas la cámara encendida',true); salir() } });
     call.on('left-meeting',()=>{ if(VD) { clearInterval(VD.pulso); cerrar() } });
-    await call.join({url:x.url,token:x.token,startVideoOff:false,startAudioOff:false});
+    try{ await call.join({url:x.url,token:x.token,startVideoOff:false,startAudioOff:false}) }
+    catch(e){ try{ call.destroy() }catch(er){} throw e }
     const loc=call.participants().local, lv=loc&&loc.tracks&&loc.tracks.video;
     if(!x.admin&&(!lv||lv.state==='blocked')){ aviso('Para entrar necesitas permitir la cámara',true); return salir() }
     // si alguien apaga la cámara sin permiso (por ejemplo, otra app la toma), se vuelve a encender
