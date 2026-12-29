@@ -2052,14 +2052,20 @@ return { PitchShifter: PitchShifter };
   //    Cámara obligatoria · solo el administrador ve a todos · cada quien decide si los demás lo ven · todo se le avisa a la persona
   let VD=null;
   function vdCargarSdk(){ return window.Daily||window.DailyIframe?Promise.resolve():new Promise((ok,mal)=>{ const sc=document.createElement('script'); sc.src='https://unpkg.com/@daily-co/daily-js'; sc.onload=ok; sc.onerror=()=>mal(new Error('No se pudo cargar el video. Revisa tu internet.')); document.head.appendChild(sc) }) }
+  // Daily a veces rechaza con un objeto y no con un Error: se saca el texto que haya para saber qué pasó
+  function vdErrorTexto(e){
+    if(!e) return 'error desconocido';
+    const t=e.errorMsg||e.message||(e.error&&(e.error.msg||e.error.message||e.error.type))||e.type||(typeof e==='string'?e:'');
+    if(t) return String(t);
+    try{ return JSON.stringify(e).slice(0,300) }catch(er){ return String(e) }
+  }
   async function abrirVideo(ministerio){
     if(VD) return;
     const el=document.createElement('div'); el.className='vd'; document.body.appendChild(el); document.body.style.overflow='hidden';
     const cerrar=()=>{ el.remove(); document.body.style.overflow=''; VD=null };
     el.innerHTML=`<div class="vd-aviso"><h3>📹 Reunión de ${esc(ministerio)}</h3>
-      <p>Para entrar necesitas tener la <b>cámara encendida</b>.</p>
-      <p>🔴 <b>El administrador de la app siempre ve tu video</b> mientras estés en la reunión.</p>
-      <p>Tú decides si los demás también te ven: <b>👥 Me ven todos</b> o <b>🔒 Solo el administrador</b>. Lo puedes cambiar en cualquier momento. Si no quieres que te vean, sal de la reunión.</p>
+      <p>Para entrar <b>Sigue el boton</b>.</p>
+      <p>Tú decides si los demás también te ven: <b>👥 Me ven todos</b> o <b>🔒 nadie</b>. Lo puedes cambiar en cualquier momento</p>
       <button class="boton" id="vdOk">Entendido, entrar</button><button class="boton sec" id="vdNo">Ahora no</button></div>`;
     VD={el}; el.querySelector('#vdNo').onclick=cerrar;
     el.querySelector('#vdOk').onclick=async()=>{
@@ -2069,7 +2075,8 @@ return { PitchShifter: PitchShifter };
         const [x]=await Promise.all([llamar('appVideoEntrar',token,{ministerio}),vdCargarSdk()]);
         if(!revisar(x)){ cerrar(); return }
         await vdUnirse(x,el,cerrar);
-      }catch(e){ el.innerHTML=`<div class="vd-aviso"><p>No se pudo entrar: ${esc(e.message)}</p><button class="boton sec" id="vdX">Cerrar</button></div>`; el.querySelector('#vdX').onclick=()=>{ try{VD&&VD.call&&VD.call.destroy()}catch(er){} cerrar() } }
+      }catch(e){ const det=vdErrorTexto(e); console.error('videollamada',e);
+        el.innerHTML=`<div class="vd-aviso"><p>No se pudo entrar: ${esc(det)}</p><button class="boton sec" id="vdX">Cerrar</button></div>`; el.querySelector('#vdX').onclick=()=>{ try{VD&&VD.call&&VD.call.destroy()}catch(er){} cerrar() } }
     };
   }
   async function vdUnirse(x,el,cerrar){
@@ -2114,8 +2121,10 @@ return { PitchShifter: PitchShifter };
       aviso(VD.sinCam?'El administrador te permitió apagar la cámara':'El administrador pidió que vuelvas a encender la cámara') });
     call.on('camera-error',()=>{ if(!x.admin&&!VD.sinCam){ aviso('Para estar en esta reunión necesitas la cámara encendida',true); salir() } });
     call.on('left-meeting',()=>{ if(VD) { clearInterval(VD.pulso); cerrar() } });
+    let errDaily=null; call.on('error',e=>{ errDaily=e }); call.on('camera-error',e=>{ errDaily=errDaily||e });
+    if(window.top!==window.self){ try{ call.destroy() }catch(e){} } if(window.top!==window.self) throw new Error('La videollamada no funciona dentro de esta ventana. Abre la app desde su dirección normal (la de GitHub) o instalada en el celular.');
     try{ await call.join({url:x.url,token:x.token,startVideoOff:false,startAudioOff:false}) }
-    catch(e){ try{ call.destroy() }catch(er){} throw e }
+    catch(e){ try{ call.destroy() }catch(er){} throw (errDaily&&vdErrorTexto(errDaily)!=='error desconocido'?new Error(vdErrorTexto(errDaily)):e) }
     const loc=call.participants().local, lv=loc&&loc.tracks&&loc.tracks.video;
     if(!x.admin&&(!lv||lv.state==='blocked')){ aviso('Para entrar necesitas permitir la cámara',true); return salir() }
     // si alguien apaga la cámara sin permiso (por ejemplo, otra app la toma), se vuelve a encender
