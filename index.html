@@ -197,6 +197,18 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   .an-vid{margin-top:8px}.an-vid iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000;display:block}
   .an-play{font:inherit;font-weight:900;font-size:14px;border:0;border-radius:10px;padding:10px 16px;background:var(--naranja);color:#fff;cursor:pointer}
   .an-vistas{margin-top:8px;font-size:12.5px;color:#6b5d26}.an-vistas summary{cursor:pointer;font-weight:800}.an-vistas p{margin:4px 0 0}
+  .vid-entrar{display:block;width:100%;margin-top:8px;font:inherit;font-weight:900;border:0;border-radius:10px;padding:10px;background:#1f7a4d;color:#fff}
+  .vd{position:fixed;inset:0;z-index:55;background:#101418;color:#fff;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 10px)}
+  .vd-aviso{margin:auto;max-width:420px;background:#1c232b;border-radius:16px;padding:18px;line-height:1.45}.vd-aviso h3{margin:0 0 8px}.vd-aviso .boton{margin-top:10px}
+  .vd-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.vd-ojo{background:#7a1c1c;color:#fff;font-size:12px;font-weight:800;border-radius:20px;padding:4px 10px}.vd-rol{font-size:12px;color:#9fd8b8}
+  .vd-grid{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;overflow-y:auto;align-content:start}
+  .vd-t{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:3/4}.vd-t video{width:100%;height:100%;object-fit:cover}.vd-t.apagada video{opacity:.15}
+  .vd-n{position:absolute;left:6px;bottom:6px;font-size:12px;font-weight:800;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:8px}
+  .vd-st{position:absolute;left:6px;top:6px;font-size:11px;font-weight:800;color:#ffb3b3}
+  .vd-perm{position:absolute;right:6px;top:6px;font:inherit;font-size:10.5px;border:0;border-radius:8px;padding:4px 6px;background:rgba(255,255,255,.85);color:#222}
+  .vd-otros{font-size:12px;color:#b8c2cc;margin:6px 2px}
+  .vd-bar{display:flex;gap:8px;justify-content:center;padding-top:8px}.vd-bar button{font:inherit;font-weight:800;border:0;border-radius:22px;padding:11px 14px;background:#2a333d;color:#fff}
+  .vd-bar button.off{background:#7a1c1c}.vd-bar .vd-sal{background:#c0392b}
   .mx{position:fixed;inset:0;z-index:50;background:#17131f;color:#fff;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 12px) 16px 30px}
   .mx-cab{display:flex;gap:12px;align-items:center;margin-bottom:14px}.mx-cab b{display:block;font-size:17px}.mx-cab small{color:#b9b0cc;font-size:12px}
   .mx-x{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:#2c2538;color:#fff;font-size:16px}
@@ -2036,6 +2048,79 @@ return { PitchShifter: PitchShifter };
     const prev=window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady=()=>{ prev&&prev(); armar() };
     if(!document.getElementById('ytApi')){ const sc=document.createElement('script'); sc.id='ytApi'; sc.src='https://www.youtube.com/iframe_api'; document.head.appendChild(sc) }
   }
+  // 📹 VIDEOLLAMADA DEL MINISTERIO (Daily.co)
+  //    Cámara obligatoria · solo el administrador ve a todos · cada quien decide si los demás lo ven · todo se le avisa a la persona
+  let VD=null;
+  function vdCargarSdk(){ return window.Daily||window.DailyIframe?Promise.resolve():new Promise((ok,mal)=>{ const sc=document.createElement('script'); sc.src='https://unpkg.com/@daily-co/daily-js'; sc.onload=ok; sc.onerror=()=>mal(new Error('No se pudo cargar el video. Revisa tu internet.')); document.head.appendChild(sc) }) }
+  async function abrirVideo(ministerio){
+    if(VD) return;
+    const el=document.createElement('div'); el.className='vd'; document.body.appendChild(el); document.body.style.overflow='hidden';
+    const cerrar=()=>{ el.remove(); document.body.style.overflow=''; VD=null };
+    el.innerHTML=`<div class="vd-aviso"><h3>📹 Reunión de ${esc(ministerio)}</h3>
+      <p>Para entrar necesitas tener la <b>cámara encendida</b>.</p>
+      <p>🔴 <b>El administrador de la app siempre ve tu video</b> mientras estés en la reunión.</p>
+      <p>Tú decides si los demás también te ven: <b>👥 Me ven todos</b> o <b>🔒 Solo el administrador</b>. Lo puedes cambiar en cualquier momento. Si no quieres que te vean, sal de la reunión.</p>
+      <button class="boton" id="vdOk">Entendido, entrar</button><button class="boton sec" id="vdNo">Ahora no</button></div>`;
+    VD={el}; el.querySelector('#vdNo').onclick=cerrar;
+    el.querySelector('#vdOk').onclick=async()=>{
+      el.innerHTML='<div class="vd-aviso"><p>Conectando…</p></div>';
+      try{
+        const [x]=await Promise.all([llamar('appVideoEntrar',token,{ministerio}),vdCargarSdk()]);
+        if(!revisar(x)){ cerrar(); return }
+        await vdUnirse(x,el,cerrar);
+      }catch(e){ el.innerHTML=`<div class="vd-aviso"><p>No se pudo entrar: ${esc(e.message)}</p><button class="boton sec" id="vdX">Cerrar</button></div>`; el.querySelector('#vdX').onclick=()=>{ try{VD&&VD.call&&VD.call.destroy()}catch(er){} cerrar() } }
+    };
+  }
+  async function vdUnirse(x,el,cerrar){
+    const D=window.Daily||window.DailyIframe;
+    const call=D.createCallObject({subscribeToTracksAutomatically:true}); Object.assign(VD,{call,x,visible:x.admin||x.coord,sinCam:false,pulso:null});
+    el.innerHTML=`<div class="vd-cab"><b>📹 ${esc(x.ministerio)}</b>${x.admin?'<span class="vd-rol">Administrador · ves a todos</span>':'<span class="vd-ojo">🔴 El administrador te ve</span>'}</div>
+      <div class="vd-grid" id="vdGrid"></div><div class="vd-otros" id="vdOtros"></div>
+      <div class="vd-bar"><button id="vdMic">🎤</button><button id="vdVis"></button><button id="vdCam" class="oculto">📷</button><button id="vdSal" class="vd-sal">Salir</button></div>
+      <div id="vdAudios" style="display:none"></div>`;
+    const salir=async()=>{ clearInterval(VD.pulso); try{ await call.leave() }catch(e){} try{ call.destroy() }catch(e){} cerrar() };
+    const pintarVis=()=>{ el.querySelector('#vdVis').textContent=VD.visible?'👥 Me ven todos':'🔒 Solo el administrador'; };
+    pintarVis();
+    el.querySelector('#vdSal').onclick=salir;
+    el.querySelector('#vdMic').onclick=()=>{ const on=!call.localAudio(); call.setLocalAudio(on); el.querySelector('#vdMic').classList.toggle('off',!on); el.querySelector('#vdMic').textContent=on?'🎤':'🔇' };
+    el.querySelector('#vdVis').onclick=async()=>{ VD.visible=!VD.visible; pintarVis(); try{ await llamar('appVideoMostrar',token,{ministerio:x.ministerio,si:VD.visible}) }catch(e){} };
+    el.querySelector('#vdCam').onclick=()=>{ const on=!call.localVideo(); call.setLocalVideo(on); el.querySelector('#vdCam').classList.toggle('off',!on) };
+    const tile=(p)=>{ const id='vt_'+p.session_id; let t=document.getElementById(id);
+      if(!t){ t=document.createElement('div'); t.className='vd-t'; t.id=id; t.innerHTML='<video autoplay playsinline muted></video><span class="vd-n"></span><span class="vd-st"></span>'; el.querySelector('#vdGrid').appendChild(t) }
+      return t };
+    const pintar=()=>{ if(!VD||!VD.call) return; const ps=call.participants(), vivos=new Set(), otros=[];
+      Object.values(ps).forEach(p=>{ const v=p.tracks&&p.tracks.video, a=p.tracks&&p.tracks.audio;
+        const puedoVer=p.local||x.admin||(v&&v.state!=='blocked'&&v.state!=='off'&&v.persistentTrack&&(v.subscribed===true||v.state==='playable'));
+        if(!p.local&&a&&a.persistentTrack){ let au=document.getElementById('va_'+p.session_id); if(!au){ au=document.createElement('audio'); au.id='va_'+p.session_id; au.autoplay=true; el.querySelector('#vdAudios').appendChild(au) } if(!au.srcObject||au.srcObject.getAudioTracks()[0]!==a.persistentTrack) au.srcObject=new MediaStream([a.persistentTrack]) }
+        if(!puedoVer){ otros.push(p.user_name||'Alguien'); return }
+        vivos.add('vt_'+p.session_id); const t=tile(p), vid=t.querySelector('video');
+        if(v&&v.persistentTrack&&(!vid.srcObject||vid.srcObject.getVideoTracks()[0]!==v.persistentTrack)) vid.srcObject=new MediaStream([v.persistentTrack]);
+        t.querySelector('.vd-n').textContent=(p.local?'Tú':p.user_name||'')+(/^C/.test(p.user_id||'')?' · coordinador':/^A/.test(p.user_id||'')?' · administrador':'');
+        const apagada=!v||v.state==='off'||v.state==='blocked'||v.state==='interrupted';
+        t.querySelector('.vd-st').innerHTML=apagada?'📷 cámara apagada':'';
+        t.classList.toggle('apagada',apagada);
+        if(x.admin&&!p.local&&!/^A/.test(p.user_id||'')&&!t.querySelector('.vd-perm')){ const b=document.createElement('button'); b.className='vd-perm'; b.textContent='Permitir sin cámara'; b.onclick=()=>{ const si=b.dataset.si!=='1'; b.dataset.si=si?'1':''; b.textContent=si?'Quitar permiso':'Permitir sin cámara'; call.sendAppMessage({tipo:'sinCam',si},p.session_id) }; t.appendChild(b) }
+      });
+      el.querySelectorAll('.vd-t').forEach(t=>{ if(!vivos.has(t.id)) t.remove() });
+      el.querySelector('#vdOtros').textContent=otros.length?'También en la llamada: '+otros.join(' · '):'';
+    };
+    ['participant-joined','participant-updated','participant-left','track-started','track-stopped'].forEach(ev=>call.on(ev,pintar));
+    call.on('app-message',e=>{ const p=call.participants()[e.fromId]; if(!p||!p.owner||!e.data||e.data.tipo!=='sinCam') return;   // solo el administrador puede dar el permiso
+      VD.sinCam=!!e.data.si; el.querySelector('#vdCam').classList.toggle('oculto',!VD.sinCam);
+      if(!VD.sinCam&&!call.localVideo()) call.setLocalVideo(true);
+      aviso(VD.sinCam?'El administrador te permitió apagar la cámara':'El administrador pidió que vuelvas a encender la cámara') });
+    call.on('camera-error',()=>{ if(!x.admin&&!VD.sinCam){ aviso('Para estar en esta reunión necesitas la cámara encendida',true); salir() } });
+    call.on('left-meeting',()=>{ if(VD) { clearInterval(VD.pulso); cerrar() } });
+    await call.join({url:x.url,token:x.token,startVideoOff:false,startAudioOff:false});
+    const loc=call.participants().local, lv=loc&&loc.tracks&&loc.tracks.video;
+    if(!x.admin&&(!lv||lv.state==='blocked')){ aviso('Para entrar necesitas permitir la cámara',true); return salir() }
+    // si alguien apaga la cámara sin permiso (por ejemplo, otra app la toma), se vuelve a encender
+    call.on('participant-updated',e=>{ if(e.participant.local&&!x.admin&&!VD.sinCam&&!call.localVideo()) call.setLocalVideo(true) });
+    llamar('appVideoPulso',token,{ministerio:x.ministerio,min:0}).catch(()=>{});
+    if(VD.visible) llamar('appVideoMostrar',token,{ministerio:x.ministerio,si:true}).catch(()=>{});
+    VD.pulso=setInterval(()=>llamar('appVideoPulso',token,{ministerio:x.ministerio,min:5}).catch(()=>{}),300000);
+    pintar();
+  }
   // 🎚 CONSOLA DE ENSAYO: la canción por grupos (click y guía, batería, bajo, guitarras, teclados, voces) con fader, mute y solo.
   //    La primera vez se descarga; queda guardada en el celular y la próxima vez abre al instante.
   let MX=null;
@@ -2302,6 +2387,7 @@ return { PitchShifter: PitchShifter };
             <div class="t-det"><b>${esc(cap(fechaLarga(ev.fecha)))}</b> · ${esc(hora12(ev.horaIni))}${ev.horaFin?' – '+esc(hora12(ev.horaFin)):''}${ev.lugar?' · '+esc(ev.lugar):''}${ev.modalidad?' · '+esc(cap(ev.modalidad.toLowerCase())):''}</div>
             ${notas?`<div class="t-not">${esc(notas)}</div>`:''}
             ${ev.acta?`<a class="veracta" href="${esc(ev.acta)}" target="_blank" rel="noopener">📄 Ver acta</a>`:''}
+            ${!pasada&&ev.fecha===hoyK&&!/CANCEL/i.test(ev.estado||'')&&/ALIANZA JOVEN|PRUEBA|MIRADOR/.test(norm(m.nombre))?`<button class="vid-entrar" data-vid="${esc(m.nombre)}">📹 Entrar a la videollamada</button>`:''}
             ${(coord&&ev.puedeEditar&&!pasada)||(puedeActa&&!ev.acta)?`<div class="acciones">
               ${!pasada&&coord&&ev.puedeEditar?`<button data-ed="${esc(ev.id)}">Cambiar</button>`:''}
               ${puedeActa&&!ev.acta?`<button data-acta="${esc(ev.id)}">📝 Acta</button>`:''}
@@ -2352,6 +2438,7 @@ return { PitchShifter: PitchShifter };
           try{ const x=await llamar('appEquipoQuitar',token,min,correo); if(!revisar(x))return; aviso(x.msg); try{localStorage.removeItem('c_panel_'+quien())}catch(e){} verPanel() }
           catch(e){aviso('Error: '+e.message,true)} finally{cargando(0)} };
       });
+      box.querySelectorAll('[data-vid]').forEach(b=>b.onclick=()=>abrirVideo(b.dataset.vid));
       box.querySelectorAll('[data-acta]').forEach(b=>b.onclick=()=>{ const ev=todas.find(x=>x.id===b.dataset.acta); if(!ev)return; const mm=r.ministerios.find(m=>norm(m.nombre)===norm(ev.ministerio))||{}; verActa(ev,mm.asistentes||[],mm.compromisos||[]) });
     }catch(e){box.innerHTML='<div class="vacio">No se pudo cargar: '+esc(e.message)+'</div>'}
   }
