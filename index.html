@@ -203,6 +203,8 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   .vd-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.vd-ojo{background:#7a1c1c;color:#fff;font-size:12px;font-weight:800;border-radius:20px;padding:4px 10px}.vd-rol{font-size:12px;color:#9fd8b8}
   .vd-grid{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;overflow-y:auto;align-content:start}
   .vd-t{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:3/4}.vd-t video{width:100%;height:100%;object-fit:cover}.vd-t.apagada video{opacity:.15}
+  .vd-av{display:none;position:absolute;inset:0;align-items:center;justify-content:center;background:#000}.vd-t.privado .vd-av{display:flex}.vd-t.privado video{display:none}
+  .vd-av img{width:58%;max-width:130px;aspect-ratio:1;border-radius:50%;object-fit:cover;border:3px solid #2a333d}.vd-av i{font-style:normal;font-size:46px;width:96px;height:96px;border-radius:50%;background:#2a333d;display:flex;align-items:center;justify-content:center}
   .vd-n{position:absolute;left:6px;bottom:6px;font-size:12px;font-weight:800;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:8px}
   .vd-st{position:absolute;left:6px;top:6px;font-size:11px;font-weight:800;color:#ffb3b3}
   .vd-perm{position:absolute;right:6px;top:6px;font:inherit;font-size:10.5px;border:0;border-radius:8px;padding:4px 6px;background:rgba(255,255,255,.85);color:#222}
@@ -2089,23 +2091,32 @@ return { PitchShifter: PitchShifter };
       <div class="vd-bar"><button id="vdMic">🎤</button><button id="vdVis"></button><button id="vdCam" class="oculto">📷</button><button id="vdSal" class="vd-sal">Salir</button></div>
       <div id="vdAudios" style="display:none"></div>`;
     const salir=async()=>{ clearInterval(VD.pulso); try{ await call.leave() }catch(e){} try{ call.destroy() }catch(e){} cerrar() };
-    const pintarVis=()=>{ el.querySelector('#vdVis').textContent=VD.visible?'👥 Encender camara':'🔒 Apagar camara'; };
+       const pintarVis=()=>{ el.querySelector('#vdVis').textContent=VD.visible?'👥 Encender video':'🔒 Apagar video'; try{ pintar() }catch(e){} };
     pintarVis();
     el.querySelector('#vdSal').onclick=salir;
     el.querySelector('#vdMic').onclick=()=>{ const on=!call.localAudio(); call.setLocalAudio(on); el.querySelector('#vdMic').classList.toggle('off',!on); el.querySelector('#vdMic').textContent=on?'🎤':'🔇' };
     el.querySelector('#vdVis').onclick=async()=>{ VD.visible=!VD.visible; pintarVis(); try{ await llamar('appVideoMostrar',token,{ministerio:x.ministerio,si:VD.visible}) }catch(e){} };
     el.querySelector('#vdCam').onclick=()=>{ const on=!call.localVideo(); call.setLocalVideo(on); el.querySelector('#vdCam').classList.toggle('off',!on) };
     const tile=(p)=>{ const id='vt_'+p.session_id; let t=document.getElementById(id);
-      if(!t){ t=document.createElement('div'); t.className='vd-t'; t.id=id; t.innerHTML='<video autoplay playsinline muted></video><span class="vd-n"></span><span class="vd-st"></span>'; el.querySelector('#vdGrid').appendChild(t) }
+           if(!t){ t=document.createElement('div'); t.className='vd-t'; t.id=id; t.innerHTML='<video autoplay playsinline muted></video><div class="vd-av"></div><span class="vd-n"></span><span class="vd-st"></span>'; el.querySelector('#vdGrid').appendChild(t) }
+            return t };
       return t };
     const pintar=()=>{ if(!VD||!VD.call) return; const ps=call.participants(), vivos=new Set(), otros=[];
       Object.values(ps).forEach(p=>{ const v=p.tracks&&p.tracks.video, a=p.tracks&&p.tracks.audio;
         const puedoVer=p.local||x.admin||(v&&v.state!=='blocked'&&v.state!=='off'&&v.persistentTrack&&(v.subscribed===true||v.state==='playable'));
         if(!p.local&&a&&a.persistentTrack){ let au=document.getElementById('va_'+p.session_id); if(!au){ au=document.createElement('audio'); au.id='va_'+p.session_id; au.autoplay=true; el.querySelector('#vdAudios').appendChild(au) } if(!au.srcObject||au.srcObject.getAudioTracks()[0]!==a.persistentTrack) au.srcObject=new MediaStream([a.persistentTrack]) }
-        if(!puedoVer){ otros.push(p.user_name||'Alguien'); return }
-        vivos.add('vt_'+p.session_id); const t=tile(p), vid=t.querySelector('video');
+          vivos.add('vt_'+p.session_id); const t=tile(p), vid=t.querySelector('video');
+        // 🔒 quien eligió «Solo el administrador» (o tiene la cámara apagada): recuadro negro con su foto de perfil o un ícono
+        t.classList.toggle('privado',!puedoVer);
+        if(!puedoVer){ const f=(x.fotos||{})[String(p.user_id||'').slice(1)];
+          const av=t.querySelector('.vd-av'), html=f&&/^data:image\//.test(f)?`<img src="${esc(f)}" alt="">`:'<i>👤</i>';
+          if(av.dataset.h!==html){ av.innerHTML=html; av.dataset.h=html }
+          if(vid.srcObject) vid.srcObject=null;
+          t.querySelector('.vd-n').textContent=(p.user_name||'Alguien')+(/^C/.test(p.user_id||'')?' · coordinador':'');
+          t.querySelector('.vd-st').innerHTML=v&&v.state==='off'?'📷 cámara apagada':'🔒 Solo lo ve el administrador';
+          return }
         if(v&&v.persistentTrack&&(!vid.srcObject||vid.srcObject.getVideoTracks()[0]!==v.persistentTrack)) vid.srcObject=new MediaStream([v.persistentTrack]);
-        t.querySelector('.vd-n').textContent=(p.local?'Tú':p.user_name||'')+(/^C/.test(p.user_id||'')?' · coordinador':/^A/.test(p.user_id||'')?' · administrador':'');
+                t.querySelector('.vd-st').innerHTML=apagada?'📷 cámara apagada':(p.local&&!x.admin&&!VD.visible?'':'');
         const apagada=!v||v.state==='off'||v.state==='blocked'||v.state==='interrupted';
         t.querySelector('.vd-st').innerHTML=apagada?'📷 cámara apagada':'';
         t.classList.toggle('apagada',apagada);
