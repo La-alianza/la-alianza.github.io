@@ -2106,8 +2106,7 @@ return { PitchShifter: PitchShifter };
             return t };
     const pintar=()=>{ if(!VD||!VD.call) return; const ps=call.participants(), vivos=new Set(), otros=[];
       Object.values(ps).forEach(p=>{ const v=p.tracks&&p.tracks.video, a=p.tracks&&p.tracks.audio;
-        const puedoVer=p.local||x.admin||(v&&v.state!=='blocked'&&v.state!=='off'&&v.persistentTrack&&(v.subscribed===true||v.state==='playable'));
-        if(!p.local&&a&&a.persistentTrack){ let au=document.getElementById('va_'+p.session_id); if(!au){ au=document.createElement('audio'); au.id='va_'+p.session_id; au.autoplay=true; el.querySelector('#vdAudios').appendChild(au) } if(!au.srcObject||au.srcObject.getAudioTracks()[0]!==a.persistentTrack) au.srcObject=new MediaStream([a.persistentTrack]) }
+        const puedoVer=(p.local&&(x.admin||VD.visible))||(!p.local&&x.admin)||(!p.local&&(v&&v.state!=='blocked'&&v.state!=='off'&&v.persistentTrack&&(v.subscribed===true||v.state==='playable')));        if(!p.local&&a&&a.persistentTrack){ let au=document.getElementById('va_'+p.session_id); if(!au){ au=document.createElement('audio'); au.id='va_'+p.session_id; au.autoplay=true; el.querySelector('#vdAudios').appendChild(au) } if(!au.srcObject||au.srcObject.getAudioTracks()[0]!==a.persistentTrack) au.srcObject=new MediaStream([a.persistentTrack]) }
           vivos.add('vt_'+p.session_id); const t=tile(p), vid=t.querySelector('video');
         // 🔒 quien eligió «Solo el administrador» (o tiene la cámara apagada): recuadro negro con su foto de perfil o un ícono
         t.classList.toggle('privado',!puedoVer);
@@ -2115,9 +2114,9 @@ return { PitchShifter: PitchShifter };
           const av=t.querySelector('.vd-av'), html=f&&/^data:image\//.test(f)?`<img src="${esc(f)}" alt="">`:'<i>👤</i>';
           if(av.dataset.h!==html){ av.innerHTML=html; av.dataset.h=html }
           if(vid.srcObject) vid.srcObject=null;
-          t.querySelector('.vd-n').textContent=(p.user_name||'Alguien')+(/^C/.test(p.user_id||'')?' · coordinador':'');
+          t.querySelector('.vd-n').textContent=(p.local?'Tú':p.user_name||'Alguien')+(/^C/.test(p.user_id||'')?' · coordinador':'');
           t.querySelector('.vd-st').innerHTML=v&&v.state==='off'?'📷 cámara apagada':'🔒 Solo lo ve el administrador';
-          return }
+                       return }
         if(v&&v.persistentTrack&&(!vid.srcObject||vid.srcObject.getVideoTracks()[0]!==v.persistentTrack)) vid.srcObject=new MediaStream([v.persistentTrack]);
         t.querySelector('.vd-n').textContent=(p.local?'Tú':p.user_name||'')+(/^C/.test(p.user_id||'')?' · coordinador':/^A/.test(p.user_id||'')?' · administrador':'');
         const apagada=!v||v.state==='off'||v.state==='blocked'||v.state==='interrupted';
