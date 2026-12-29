@@ -2087,7 +2087,7 @@ return { PitchShifter: PitchShifter };
     // si quedó una llamada anterior abierta (un intento que falló o un doble toque), se cierra antes de crear la nueva
     try{ const previa=D.getCallInstance&&D.getCallInstance(); if(previa){ try{ await previa.leave() }catch(e){} await previa.destroy() } }catch(e){}
     const call=D.createCallObject({subscribeToTracksAutomatically:true}); Object.assign(VD,{call,x,visible:x.admin||x.coord,sinCam:false,pulso:null});
-    el.innerHTML=`<div class="vd-cab"><b>📹 ${esc(x.ministerio)}</b>${x.admin?'<span class="vd-rol">Administrador · ves a todos</span>':'<span class="vd-ojo">🔴 El administrador te ve</span>'}</div>
+    el.innerHTML=`<div class="vd-cab"><b>📹 ${esc(x.ministerio)}</b>${x.admin?'<span class="vd-rol">Administrador · ves a todos</span>':'<span class="vd-ojo">Bienvenido'}</div>
       <div class="vd-grid" id="vdGrid"></div><div class="vd-otros" id="vdOtros"></div>
       <div class="vd-bar"><button id="vdMic">🎤</button><button id="vdVis"></button><button id="vdCam" class="oculto">📷</button><button id="vdSal" class="vd-sal">Salir</button></div>
       <div id="vdAudios" style="display:none"></div>`;
