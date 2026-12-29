@@ -2089,7 +2089,7 @@ return { PitchShifter: PitchShifter };
       <div class="vd-bar"><button id="vdMic">🎤</button><button id="vdVis"></button><button id="vdCam" class="oculto">📷</button><button id="vdSal" class="vd-sal">Salir</button></div>
       <div id="vdAudios" style="display:none"></div>`;
     const salir=async()=>{ clearInterval(VD.pulso); try{ await call.leave() }catch(e){} try{ call.destroy() }catch(e){} cerrar() };
-    const pintarVis=()=>{ el.querySelector('#vdVis').textContent=VD.visible?'👥 Me ven todos':'🔒 Solo el administrador'; };
+    const pintarVis=()=>{ el.querySelector('#vdVis').textContent=VD.visible?'👥 Encender camara':'🔒 Apagar camara'; };
     pintarVis();
     el.querySelector('#vdSal').onclick=salir;
     el.querySelector('#vdMic').onclick=()=>{ const on=!call.localAudio(); call.setLocalAudio(on); el.querySelector('#vdMic').classList.toggle('off',!on); el.querySelector('#vdMic').textContent=on?'🎤':'🔇' };
