@@ -206,6 +206,8 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
   .vd-av{display:none;position:absolute;inset:0;align-items:center;justify-content:center;background:#000}.vd-t.privado .vd-av{display:flex}.vd-t.privado video{display:none}
   .vd-av img{width:58%;max-width:130px;aspect-ratio:1;border-radius:50%;object-fit:cover;border:3px solid #2a333d}.vd-av i{font-style:normal;font-size:46px;width:96px;height:96px;border-radius:50%;background:#2a333d;display:flex;align-items:center;justify-content:center}
   .vd-n{position:absolute;left:6px;bottom:6px;font-size:12px;font-weight:800;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:8px}
+    .vd-t{touch-action:manipulation;cursor:pointer}.vd-t.fijo{position:fixed;inset:0;z-index:20;aspect-ratio:auto;border-radius:0}.vd-t.fijo video{object-fit:contain}.vd-t.fijo .vd-n{bottom:78px}.vd:has(.vd-t.fijo) .vd-bar{position:relative;z-index:21}
+  .vd-t.fijo::after{content:'Toca dos veces para salir';position:absolute;right:10px;top:10px;font-size:11px;font-weight:800;background:rgba(0,0,0,.55);color:#fff;padding:3px 8px;border-radius:8px}
   .vd-st{position:absolute;left:6px;top:6px;font-size:11px;font-weight:800;color:#ffb3b3}
   .vd-perm{position:absolute;right:6px;top:6px;font:inherit;font-size:10.5px;border:0;border-radius:8px;padding:4px 6px;background:rgba(255,255,255,.85);color:#222}
   .vd-otros{font-size:12px;color:#b8c2cc;margin:6px 2px}
@@ -2102,7 +2104,8 @@ return { PitchShifter: PitchShifter };
     el.querySelector('#vdVis').onclick=async()=>{ VD.visible=!VD.visible; pintarVis(); try{ await llamar('appVideoMostrar',token,{ministerio:x.ministerio,si:VD.visible}) }catch(e){} };
     el.querySelector('#vdCam').onclick=()=>{ const on=!call.localVideo(); call.setLocalVideo(on); el.querySelector('#vdCam').classList.toggle('off',!on) };
     const tile=(p)=>{ const id='vt_'+p.session_id; let t=document.getElementById(id);
-           if(!t){ t=document.createElement('div'); t.className='vd-t'; t.id=id; t.innerHTML='<video autoplay playsinline muted></video><div class="vd-av"></div><span class="vd-n"></span><span class="vd-st"></span>'; el.querySelector('#vdGrid').appendChild(t) }
+           if(!t){ t=document.createElement('div'); t.className='vd-t'; t.id=id; t.innerHTML='<video autoplay playsinline muted></video><div class="vd-av"></div><span class="vd-n"></span><span class="vd-st"></span>'; el.querySelector('#vdGrid').appendChild(t) 
+                           let ult=0; t.addEventListener('click',()=>{ const ahora=Date.now(); if(ahora-ult<350){ const fijar=!t.classList.contains('fijo'); el.querySelectorAll('.vd-t.fijo').forEach(o=>o.classList.remove('fijo')); t.classList.toggle('fijo',fijar); ult=0 } else ult=ahora }) }   // 👆👆 doble toque: pantalla completa / salir
             return t };
     const pintar=()=>{ if(!VD||!VD.call) return; const ps=call.participants(), vivos=new Set(), otros=[];
       Object.values(ps).forEach(p=>{ const v=p.tracks&&p.tracks.video, a=p.tracks&&p.tracks.audio;
