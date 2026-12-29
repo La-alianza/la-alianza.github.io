@@ -2067,7 +2067,8 @@ return { PitchShifter: PitchShifter };
     const cerrar=()=>{ el.remove(); document.body.style.overflow=''; VD=null };
     el.innerHTML=`<div class="vd-aviso"><h3>📹 Reunión de ${esc(ministerio)}</h3>
       <p>Para entrar <b>Sigue el boton</b>.</p>
-      <p>Tú decides si los demás también te ven: <b>👥 Me ven todos</b> o <b>🔒 nadie</b>. Lo puedes cambiar en cualquier momento</p>
+      <p>Tú decides si los demás también te ven: <b>👥 Video encendido</b> o <b>🔒 Video apagado</b>. Lo puedes cambiar en cualquier momento.</p>
+      <p>Bienvenido</b> mientras estés en la reunión.</p>
       <button class="boton" id="vdOk">Entendido, entrar</button><button class="boton sec" id="vdNo">Ahora no</button></div>`;
     VD={el}; el.querySelector('#vdNo').onclick=cerrar;
     el.querySelector('#vdOk').onclick=async()=>{
@@ -2091,7 +2092,10 @@ return { PitchShifter: PitchShifter };
       <div class="vd-bar"><button id="vdMic">🎤</button><button id="vdVis"></button><button id="vdCam" class="oculto">📷</button><button id="vdSal" class="vd-sal">Salir</button></div>
       <div id="vdAudios" style="display:none"></div>`;
     const salir=async()=>{ clearInterval(VD.pulso); try{ await call.leave() }catch(e){} try{ call.destroy() }catch(e){} cerrar() };
-       const pintarVis=()=>{ el.querySelector('#vdVis').textContent=VD.visible?'👥 Encender video':'🔒 Apagar video'; try{ pintar() }catch(e){} };
+       const CAM_ICO='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>';
+    const CAM_NO='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+    // 📹 como el micrófono: normal = te ven todos · en rojo y tachada = solo te ve el administrador
+    const pintarVis=()=>{ const b=el.querySelector('#vdVis'); b.innerHTML=VD.visible?CAM_ICO+' Todos':CAM_NO+' Solo administrador'; b.classList.toggle('off',!VD.visible); b.title=VD.visible?'Te ven todos':'Solo te ve el administrador'; try{ pintar() }catch(e){} };
     pintarVis();
     el.querySelector('#vdSal').onclick=salir;
     el.querySelector('#vdMic').onclick=()=>{ const on=!call.localAudio(); call.setLocalAudio(on); el.querySelector('#vdMic').classList.toggle('off',!on); el.querySelector('#vdMic').textContent=on?'🎤':'🔇' };
@@ -2100,7 +2104,6 @@ return { PitchShifter: PitchShifter };
     const tile=(p)=>{ const id='vt_'+p.session_id; let t=document.getElementById(id);
            if(!t){ t=document.createElement('div'); t.className='vd-t'; t.id=id; t.innerHTML='<video autoplay playsinline muted></video><div class="vd-av"></div><span class="vd-n"></span><span class="vd-st"></span>'; el.querySelector('#vdGrid').appendChild(t) }
             return t };
-      return t };
     const pintar=()=>{ if(!VD||!VD.call) return; const ps=call.participants(), vivos=new Set(), otros=[];
       Object.values(ps).forEach(p=>{ const v=p.tracks&&p.tracks.video, a=p.tracks&&p.tracks.audio;
         const puedoVer=p.local||x.admin||(v&&v.state!=='blocked'&&v.state!=='off'&&v.persistentTrack&&(v.subscribed===true||v.state==='playable'));
@@ -2116,7 +2119,7 @@ return { PitchShifter: PitchShifter };
           t.querySelector('.vd-st').innerHTML=v&&v.state==='off'?'📷 cámara apagada':'🔒 Solo lo ve el administrador';
           return }
         if(v&&v.persistentTrack&&(!vid.srcObject||vid.srcObject.getVideoTracks()[0]!==v.persistentTrack)) vid.srcObject=new MediaStream([v.persistentTrack]);
-                t.querySelector('.vd-st').innerHTML=apagada?'📷 cámara apagada':(p.local&&!x.admin&&!VD.visible?'':'');
+        t.querySelector('.vd-n').textContent=(p.local?'Tú':p.user_name||'')+(/^C/.test(p.user_id||'')?' · coordinador':/^A/.test(p.user_id||'')?' · administrador':'');
         const apagada=!v||v.state==='off'||v.state==='blocked'||v.state==='interrupted';
         t.querySelector('.vd-st').innerHTML=apagada?'📷 cámara apagada':'';
         t.classList.toggle('apagada',apagada);
