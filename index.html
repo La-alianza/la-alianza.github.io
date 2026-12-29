@@ -2115,7 +2115,7 @@ return { PitchShifter: PitchShifter };
           if(av.dataset.h!==html){ av.innerHTML=html; av.dataset.h=html }
           if(vid.srcObject) vid.srcObject=null;
           t.querySelector('.vd-n').textContent=(p.local?'Tú':p.user_name||'Alguien')+(/^C/.test(p.user_id||'')?' · coordinador':'');
-          t.querySelector('.vd-st').innerHTML=v&&v.state==='off'?'📷 cámara apagada':'🔒 Solo lo ve el administrador';
+          t.querySelector('.vd-st').innerHTML=v&&v.state==='off'?'📷 cámara apagada':'';
                        return }
         if(v&&v.persistentTrack&&(!vid.srcObject||vid.srcObject.getVideoTracks()[0]!==v.persistentTrack)) vid.srcObject=new MediaStream([v.persistentTrack]);
         t.querySelector('.vd-n').textContent=(p.local?'Tú':p.user_name||'')+(/^C/.test(p.user_id||'')?' · coordinador':/^A/.test(p.user_id||'')?' · administrador':'');
