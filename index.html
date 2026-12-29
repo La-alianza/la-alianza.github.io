@@ -2095,7 +2095,7 @@ return { PitchShifter: PitchShifter };
        const CAM_ICO='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>';
     const CAM_NO='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
     // 📹 como el micrófono: normal = te ven todos · en rojo y tachada = solo te ve el administrador
-    const pintarVis=()=>{ const b=el.querySelector('#vdVis'); b.innerHTML=VD.visible?CAM_ICO+' Todos':CAM_NO+' Solo administrador'; b.classList.toggle('off',!VD.visible); b.title=VD.visible?'Te ven todos':'Solo te ve el administrador'; try{ pintar() }catch(e){} };
+    const pintarVis=()=>{ const b=el.querySelector('#vdVis'); b.innerHTML=VD.visible?CAM_ICO+' Todos':CAM_NO+' Nadie'; b.classList.toggle('off',!VD.visible); b.title=VD.visible?'Te ven todos':'Solo te ve el administrador'; try{ pintar() }catch(e){} };
     pintarVis();
     el.querySelector('#vdSal').onclick=salir;
     el.querySelector('#vdMic').onclick=()=>{ const on=!call.localAudio(); call.setLocalAudio(on); el.querySelector('#vdMic').classList.toggle('off',!on); el.querySelector('#vdMic').textContent=on?'🎤':'🔇' };
